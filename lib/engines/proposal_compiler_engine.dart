@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
-import '../config/proposal_templates.dart';
-import '../domain/app_enums.dart';
 import '../../models/creator_model.dart';
 import '../../models/proposal_model.dart';
+import '../config/proposal_templates.dart';
+import '../domain/app_enums.dart';
 import '../services/firestore_service.dart';
 
 class ProposalCompilerEngine {
