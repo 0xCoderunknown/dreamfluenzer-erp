@@ -1,4 +1,4 @@
-﻿# 🎯 DreamFluenzer ERP — Future Goals & Product Backlog
+# 🎯 DreamFluenzer ERP — Future Goals & Product Backlog
 
 > **Single Source of Truth** for unbuilt product features, operational agency enhancements, pending campaign workflows, and non-negotiable architectural boundaries.  
 > Version milestone numbers are decoupled from this backlog to accommodate rapid patch iterations; shipped releases and historical audits are recorded chronologically in [`CHANGELOG.md`](../CHANGELOG.md).  
@@ -92,3 +92,4 @@ Formally deferred until cloud SaaS migration or multi-tenant commercial distribu
 1. **NOT a Social Media Auto-Scheduler:** DreamFluenzer is an ERP for business operations, deliverables, and money flow. It will **not** integrate Meta/YouTube APIs for automated reel/video publishing or buffer-like scheduling.
 2. **NOT an Unauthorized Web Scraper:** Will not scrape Instagram or YouTube creator profiles without consent. Creator profiles are onboarded with consent or entered by agency managers.
 3. **NOT an HRMS Payroll Tool:** Will not manage internal employee payroll, leave calendars, or Provident Fund/ESI deductions.
+4. **NOT a Backward Compatibility Layer:** Strictly modern Flutter 3.50+ / Dart 3.14+. Will not carry backwards-compatibility shims, deprecated Flutter API fallbacks, or legacy options.

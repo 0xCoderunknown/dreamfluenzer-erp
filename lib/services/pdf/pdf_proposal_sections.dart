@@ -7,7 +7,7 @@ import '../../config/proposal_templates.dart';
 import '../../domain/app_enums.dart';
 import '../../models/lead_model.dart';
 import '../../models/proposal_model.dart';
-import 'pdf_proposal_cover_and_creators.dart';
+import 'pdf_proposal_creators.dart';
 import 'pdf_theme.dart';
 
 typedef _Dt = PdfTheme;

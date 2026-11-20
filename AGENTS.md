@@ -1,4 +1,4 @@
-﻿# 🤖 DreamFluenzer ERP — AI Operating Constitution & Guardrails
+# 🤖 DreamFluenzer ERP — AI Operating Constitution & Guardrails
 
 > **MANDATORY CONTEXT FOR ALL AI AGENTS & CODING ASSISTANTS**  
 > Read this file **first** before planning, analyzing, or modifying any code in this repository.  
@@ -57,13 +57,19 @@ Any code or proposal that violates these tenets is strictly **REJECTED**:
    - **`docs/MASTER_BACKLOG.md`:** Strictly unbuilt, pending work (`TODO`, `Planned`, `Anti-Goals`).
    - **`docs/SCHEMA_AND_MODELS.md`:** Single source of truth for Firestore collections, data types, and enums.
 
+10. **Law 10: Zero Legacy Support & Modern Toolchain Policy:**
+    - DreamFluenzer ERP strictly targets modern Flutter 3.50+ and Dart 3.14+ runtime standards.
+    - **Never introduce or retain backwards-compatibility shims, legacy fallbacks, deprecated API wrappers, or pre-3.50 framework adapters.**
+    - All presentation imports strictly use `package:material_ui/material_ui.dart`. Any legacy `flutter/material.dart` code is strictly forbidden and must be purged immediately.
+
 ---
 
 ## 🏗️ 2. Architectural & Technical Stack Rules
 
 | Layer | Standard | Rule |
 |---|---|---|
-| **Framework** | Flutter 3.x (Web, Desktop, Mobile) | Responsive design across 1920×1080 to mobile. |
+| **Framework** | Flutter 3.50+ (Web, Desktop, Mobile) | Responsive design across 1920×1080 to mobile. |
+| **UI Library** | `material_ui` (`package:material_ui/material_ui.dart`) | Strictly import `material_ui`. Deprecated `package:flutter/material.dart` is strictly forbidden. |
 | **Domain Engines** | Pure Dart (`lib/engines/`, `lib/domain/`) | **Zero Flutter UI dependencies.** Financial formulas, margins, audit checks, and validation rules belong strictly in pure engines. |
 | **State Management** | **Provider** (`ChangeNotifierProvider`) | Strictly Provider only. Do not mix Riverpod, Bloc, or ad-hoc globals. |
 | **Backend & DB** | Cloud Firestore | Follow [SCHEMA_AND_MODELS.md](docs/SCHEMA_AND_MODELS.md). Never invent arbitrary field names. |
@@ -100,6 +106,8 @@ You are being managed by a strict Product Manager. Follow this exact workflow:
 
 - ❌ **Breaking the Twin Budget Principle** (Summing liquid cash and barter GMV into a single figure).
 - ❌ **Bypassing the Froyo Rules** (Archiving a project with active creators or unpaid live posts, or exceeding available advance pools).
+- ❌ **Importing deprecated `package:flutter/material.dart`** (Must strictly import `package:material_ui/material_ui.dart`).
+- ❌ **Adding backwards-compatibility shims or legacy fallbacks** for outdated Flutter/Dart versions.
 - ❌ **Hardcoding secrets or credentials into source code.**
 - ❌ **Adding presentation files exceeding 500 lines.**
 - ❌ **Using non-Indian date formats (`YYYY-MM-DD` or `MM/DD/YYYY`) in UI, reports, or changelogs.** (Must use `DD-MM-YYYY`).

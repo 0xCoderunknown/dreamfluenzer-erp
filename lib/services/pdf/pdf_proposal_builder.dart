@@ -10,7 +10,7 @@ import '../../models/lead_model.dart';
 import '../../models/proposal_model.dart';
 import '../../providers/creator_provider.dart';
 import 'pdf_proposal_cover.dart';
-import 'pdf_proposal_cover_and_creators.dart';
+import 'pdf_proposal_creators.dart';
 import 'pdf_proposal_sections.dart';
 import 'pdf_theme.dart';
 
