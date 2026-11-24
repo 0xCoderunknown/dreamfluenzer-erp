@@ -1,58 +1,99 @@
-﻿# Changelog
+# Changelog
 
-All notable changes are documented here. Format follows [Keep a Changelog](https://keepachangelog.com). Dates follow the Indian numerical date standard (`DD-MM-YYYY`).
+All notable changes to **DreamFluenzer ERP** are documented here in reverse chronological order.
 
----
-
-## [0.8.2] — 29-10-2026 — AI Governance Constitution, Schema Contracts & Test Suite Expansion
-
-### AI Governance & Documentation
-- **AI Operating Constitution (`AGENTS.md`):** Imported ClinicOS-grade constitution with non-negotiable invariants, Twin Budget Principle, Froyo Rules, Strict PM Interaction Protocol (Clarify & Plan First -> Respect Conventions -> Verification Gate), and responsive layout constraints (1920x1080 desktop, 1366x768 laptop, mobile).
-- **Data Schema Contracts (`docs/SCHEMA_AND_MODELS.md`):** Established single source of truth for all root collections (`projects`, `creators`, `clients`, `leads`, `proposals`), subcollections, field data types, and enums.
-- **Product Roadmap & Backlog (`docs/MASTER_BACKLOG.md`):** Structured future roadmap into Tier 1 (Quick wins), Tier 2 (Campaign expansions), Tier 3 (Deferred cloud multi-tenancy), and explicit Anti-Goals.
-
-### Automated Testing Expansion (36 → 63 Tests)
-- **Validators Test Suite (`test/validators_test.dart`):** Added 15 comprehensive unit tests covering Indian phone numbers (+91), emails, Instagram handles, optional UPI handles, and required fields.
-- **CRM Analytics Test Suite (`test/crm_analytics_engine_test.dart`):** Added 4 tests verifying creator campaign history filtering, cumulative lifetime value math, active tasks, and upcoming deadlines.
-- **Dashboard Auditor & Provider Suite (`test/dashboard_auditor_test.dart`):** Added 3 tests validating active creators, live project financial auditing, overdue project flags, and idempotent `DashboardProvider` state evaluation.
-- **Screen Widget Tests (`test/screens/login_screen_test.dart`):** Added 5 widget tests validating the ERP portal login screen, loading state, form validation, password obscure toggle, and auth error presentation.
-- **Invariant Gate:** 100% clean pass across formatting, <500 line limits, secret scans, `flutter analyze`, and all 63 unit/widget tests.
+- **Format:** Based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+- **Date Standard:** All human-facing dates in Indian numerical standard (`DD-MM-YYYY`).
 
 ---
 
-## [0.8.1] — 08-10-2026 — Modular Architecture Refactoring & Security Hardening
+## [0.8.1] — 25-11-2026 — Governance, Documentation & Test Suite Cleanup
 
-### Architectural Refactoring (Maintainability & Single Responsibility)
-- **Campaign & Project Widgets:** Decomposed monolithic 1,600+ line `campaign_widgets.dart` into `campaign_list.dart`, `campaign_panel.dart`, and `expandable_creator_card.dart` with backwards-compatible barrel export.
-- **Creator Dialogs:** Separated `creator_dialogs.dart` into standalone `creator_profile_dialog.dart` (CRM dashboard) and `add_edit_creator_dialog.dart` (onboarding/edit form).
-- **Project Dialogs:** Split `project_dialogs.dart` into `project_creation_wizard.dart`, `assign_creator_dialog.dart`, and `add_campaign_dialog.dart`.
-- **CRM Dialogs:** Separated `client_profile_dialog.dart`, `add_client_dialog.dart`, `lead_overview_dialog.dart`, and `add_edit_lead_form_dialog.dart`.
-- **Audit System Isolation:** Extracted `dream_audit_log_dialog.dart` from `ui_kit.dart` to isolate operational event timeline modals from pure design tokens.
-- **Proposal Screen:** Extracted accounting and commercials panel into `proposal_commercials_sidebar.dart` and created `proposal_widgets.dart` barrel export, reducing `proposal_screen.dart` from 868L to 484L.
-- **PDF Theme Consolidation:** Unified procedural design tokens (`PdfTheme`) and font bundle (`PdfFontSet`) in `services/pdf/pdf_theme.dart` across proposal and invoice builders.
+### Changed
+- **AI Governance & Docs Alignment (`AGENTS.md`, `SYSTEM_MAP.md`, `README.md`):**
+  - Codified 100% AI-developed & AI-maintained guardrails, `material_ui` standard, Flutter `3.50+` / Dart `3.14+` requirements, and `snake_case` / `enum.value` Firestore serialization contracts.
+  - Corrected symbol references (`RevenueEngine.calculateAvailableAdvancePool`, `approvedByAgency`) and noted UI-coupled engine exceptions (`dashboard_auditor.dart`, `proposal_compiler_engine.dart`).
+- **Test Consolidation:**
+  - Migrated the GST-exclusive margin test into `test/revenue_engine_test.dart` using `MockFactory`.
 
-### Security & Open Source Readiness
-- **Firebase Options Guard:** Enforced Git exclusion for `lib/firebase_options.dart` and wildcards in `.gitignore`, keeping private project credentials out of version control while maintaining `lib/firebase_options.dart.example`.
+### Removed
+- **Redundant Markdown Docs:**
+  - Deleted `CONTRIBUTING.md` and `docs/SCHEMA_AND_MODELS.md` to eliminate duplicate/drifting sources of truth (`lib/models/*.dart` + `SYSTEM_MAP.md` are authoritative).
+- **Duplicate Test Suite:**
+  - Deleted `test/rules_and_revenue_test.dart` (duplicated `test/froyo_rules_test.dart`).
+
+### Fixed
+- **Firestore Constant Mismatch (`lib/config/firestore_constants.dart`):**
+  - Fixed `CloudFields.clientId` from `'clientId'` to `'client_id'` and wired it into `ClientProvider.deleteClient`.
 
 ---
 
-## [0.8.0] — 03-10-2026 — Initial Open Source Release
+## [0.8] — Foundation & Agency Operations Suite
 
-### Core Features
-- **Mission Control (Projects):** Full project lifecycle — onboarding, campaign management, creator assignment pipeline (`draftRequested` → `postedLive`), atomic batch archive with Froyo Rule guards.
-- **Campaign Engine:** Per-campaign creator management with atomic Firestore transactions for status transitions and payment toggles.
-- **Creator CRM:** Creator registry with pipeline history, advance tracking, and audit log subcollections.
-- **Client CRM:** Client registry with project associations and cascading delete protection.
-- **Lead Kanban:** Lead pipeline with drag-and-drop stage transitions and CRM conversion bridge.
-- **Financial Ledger:** Dual-ledger master view separating liquid cash (`baseBudget`, `effectiveBudget`) from Barter GMV (`gmvBudget`) — the Twin Budget Principle.
-- **Invoice Engine:** GST-aware invoice PDF generator (inclusive and exclusive modes) via `RevenueEngine`.
-- **Proposal/Pitch Engine:** Fully compiled PDF proposal builder with cover page, scope, timelines, and payment terms.
-- **Dashboard:** Auditor-driven health score, financial summary cards, and active campaign overview.
-- **Audit Logger:** Dual-log (project + creator history subcollections) for every money, assignment, and status mutation.
+### Added
+- **Mission Control & Campaign Engine:**
+  - Complete project lifecycle management: client onboarding, nested campaign workflows, and creator pipeline tracking (`draftRequested` → `reviewing` → `changesRequested` → `awaitingClientSignoff` → `postedLive` → `isPaid`).
+  - Per-campaign barter inventory bay tracking product allocation, dispatch dates, and courier logistics (`inventoryPool`, `allocatedItems`).
+  - Atomic batch transitions and project archiving guarded by domain verification rules.
 
-### Architecture
-- Clean Architecture: Domain → Engines → Models → Providers → Services → Screens.
-- Froyo Rules enforced at domain layer: Archive Lock + Advance Safety Net.
-- Dual-tier credential system: private `config.json` (gitignored) with `config.demo.json` fallback.
-- 29 unit tests covering `RevenueEngine`, `FroyoRules`, and `AppConfig`.
-- Zero lint issues (`flutter_lints` + strict analyzer rules).
+- **Twin Budget Principle & Financial Ledgers:**
+  - Parallel, strictly isolated dual ledgers distinguishing liquid cash (`baseBudget`, `effectiveBudget`, `advanceReceived`) from Barter GMV (`gmvBudget`, `distributedGmv`) to prevent cash-inventory mixing.
+  - Master agency financial ledger tracking client receivables, creator payables, barter goods value, and net agency margins.
+
+- **Froyo Rules Financial Safety System (`lib/domain/froyo_rules.dart`):**
+  - **Archive Lock:** Blocks project completion or archiving if campaigns are missing, active creators are mid-pipeline, or live deliverables remain unpaid.
+  - **Advance Safety Net:** Enforces that creator advance payouts can never exceed the received client advance pool for that project.
+
+- **GST Invoicing & Computational Engines (`RevenueEngine`):**
+  - Multi-mode GST invoice generation supporting inclusive and exclusive tax modes with line-item breakdowns.
+  - Pure Dart computational engine calculating advance pools, distributed GMV, and net agency margins with zero UI coupling.
+
+- **Proposal Compiler & Dynamic PDF Generation:**
+  - Pitch proposal builder compiling campaign scope, creator rosters, deliverables, and commercial add-ons.
+  - Vector PDF generator rendering branded cover pages, deliverable schedules, commercial milestones, and terms of service.
+  - Consolidated procedural PDF design tokens (`PdfTheme`) and typography bundles (`PdfFontSet`).
+
+- **Agency CRM & Creator Directory:**
+  - Centralized creator directory with categorized niches, social handles, commercial rate cards, and payment identifiers (UPI/Bank).
+  - Client CRM with tier classifications, project associations, and lifetime value tracking.
+  - Interactive Lead Kanban pipeline supporting drag-and-drop stage transitions and one-tap conversion into active projects.
+
+- **Immutable Operational Audit Logging (`AuditLoggerService`):**
+  - Dual-log audit history (`projects/{id}/history` and `creators/{id}/history`) recording actor, action, timestamp, amount, and reason for all financial, status, and assignment mutations.
+
+- **AI Architecture Constitution & Routing:**
+  - Machine-readable architectural governance (`AGENTS.md`) and symbol/schema routing index (`SYSTEM_MAP.md`).
+  - Structured backlog and operational roadmap (`docs/MASTER_BACKLOG.md`).
+
+- **Dual-Tier Credential System:**
+  - Runtime configuration loading private agency details from gitignored `assets/config/config.json` with seamless fallback to `assets/config/config.demo.json`.
+
+### Changed / Modified
+- **Presentation Layer Modularization & De-monolithing:**
+  - Decomposed monolithic 1,600+ line campaign components into specialized sub-modules (`campaign_list.dart`, `campaign_panel.dart`, `expandable_creator_card.dart`).
+  - Modularized dialogs across Creator (`creator_profile_dialog.dart`, `add_edit_creator_dialog.dart`), Project (`project_creation_wizard.dart`, `assign_creator_dialog.dart`, `add_campaign_dialog.dart`), and CRM (`client_profile_dialog.dart`, `lead_overview_dialog.dart`, `add_edit_lead_form_dialog.dart`).
+  - Extracted proposal commercials panel into `proposal_commercials_sidebar.dart`, keeping screen sizes strictly under maintainability thresholds.
+  - Modularized PDF proposal architecture into discrete layout engines (`pdf_proposal_builder.dart`, `pdf_proposal_sections.dart`, `pdf_proposal_creators.dart`).
+
+- **Domain Engine Topology & Zero-Legacy Enforcement:**
+  - Strictly isolated pure Dart business computation (`RevenueEngine`, `DashboardAuditor`, `ProposalCompilerEngine`, `CrmAnalyticsEngine`) from Flutter presentation and Firestore I/O.
+  - Codified zero-legacy support policy across domain models and engines, eliminating deprecated schema fallbacks and obsolete backward-compatibility shims.
+
+- **Dependency & Framework Modernization:**
+  - Upgraded toolchain to modern Flutter (3.50+) and Dart (3.14+) dependencies.
+  - Migrated core UI component tokens to `material_ui`.
+
+### Removed
+- **Monolithic Presentation Files:**
+  - Removed multi-thousand line component files in favor of domain-scoped subdirectories and clean barrel exports (`project_widgets.dart`, `campaign_widgets.dart`, `proposal_widgets.dart`, `client_widgets.dart`, `lead_widgets.dart`).
+
+- **Deprecated Data Shims:**
+  - Stripped out unmaintained schema aliases and dead code branches in favor of strict, canonical Firestore DTO contracts.
+
+### Fixed
+- **Dual-Tier Credential & Secret Protection:**
+  - Enforced strict Git exclusion for `lib/firebase_options.dart` and local agency credentials in `assets/config/config.json`.
+  - Added template scaffolding (`lib/firebase_options.dart.example`, `assets/config/config.demo.json`) with runtime fallback to prevent credential leakage.
+
+- **Cross-Domain Audit Dialog Leakage:**
+  - Extracted operational audit log modals (`dream_audit_log_dialog.dart`) out of common UI kits to decouple business event logging from shared presentation widgets.

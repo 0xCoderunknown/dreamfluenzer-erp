@@ -1,7 +1,7 @@
 name: dreamfluenzer_erp
 description: "DreamFluenzer ERP - Agency Management Platform"
 publish_to: 'none'
-version: 0.8.2
+version: 0.8.1
 homepage: https://github.com/0xCoderunknown/dreamfluenzer-erp
 repository: https://github.com/0xCoderunknown/dreamfluenzer-erp
 issue_tracker: https://github.com/0xCoderunknown/dreamfluenzer-erp/issues

@@ -87,7 +87,7 @@ class ClientProvider extends ChangeNotifier {
       final projectCheck = await _service.getCollection(
         path: CloudPaths.projects,
         queryBuilder: (query) =>
-            query.where('client_id', isEqualTo: id).limit(1),
+            query.where(CloudFields.clientId, isEqualTo: id).limit(1),
         builder: (doc) => doc,
       );
 

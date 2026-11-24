@@ -4,7 +4,7 @@
 
 [![Flutter CI](https://github.com/0xCoderunknown/dreamfluenzer-erp/actions/workflows/flutter_ci.yml/badge.svg)](https://github.com/0xCoderunknown/dreamfluenzer-erp/actions/workflows/flutter_ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.6-blue?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50+-blue?logo=flutter)](https://flutter.dev)
 
 A production-grade Flutter web app for managing the full lifecycle of a creator/influencer marketing agency: projects, campaigns, creator pipelines, client CRM, lead kanban, financial ledgers, GST invoices, and PDF proposals — all in one place.
 
@@ -12,7 +12,7 @@ A production-grade Flutter web app for managing the full lifecycle of a creator/
 
 ## 🚀 Getting Started
 
-**Prerequisites:** Flutter 3.47.6, a Firebase project with Firestore + Auth enabled.
+**Prerequisites:** Flutter 3.50+ (Dart 3.14+), a Firebase project with Firestore + Auth enabled.
 
 ```bash
 # 1. Clone
@@ -36,8 +36,6 @@ cp assets/config/config.demo.json assets/config/config.json
 flutter run -d chrome
 ```
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for a full setup guide.
-
 ---
 
 ## 🏗️ Architecture & Philosophy
@@ -46,9 +44,9 @@ Built on Clean Architecture with strict layer isolation:
 
 ```text
 lib/
-├── config/        # Human operator surface (agency constants & runtime config)
+├── config/        # Safe defaults, runtime configuration & Firestore constants
 ├── domain/        # Pure domain invariants (FroyoRules, AppEnums)
-├── engines/       # Pure Dart computation (RevenueEngine, DashboardAuditor)
+├── engines/       # Computational engines (RevenueEngine, DashboardAuditor, CRM, ProposalCompiler)
 ├── models/        # Immutable schemas & Firestore DTOs with copyWith
 ├── providers/     # Reactive state (ChangeNotifier) & atomic Firestore transactions
 ├── router/        # GoRouter navigation & auth guarding
@@ -69,8 +67,9 @@ lib/
 ### Tech Stack
 | Layer | Technology |
 |---|---|
-| Framework | Flutter / Dart (web-first) |
-| Backend | Firebase (Cloud Firestore) |
+| Framework | Flutter 3.50+ / Dart 3.14+ (web-first) |
+| UI Library | `material_ui` (`package:material_ui/material_ui.dart`) |
+| Backend | Firebase (Cloud Firestore & Auth) |
 | State | Provider (`ChangeNotifier`) |
 | Routing | GoRouter |
 | PDF Generation | `pdf` + `printing` packages |

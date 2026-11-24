@@ -11,7 +11,7 @@ abstract class CloudPaths {
 abstract class CloudFields {
   static const String status = 'status';
   static const String leadId = 'lead_id';
-  static const String clientId = 'clientId';
+  static const String clientId = 'client_id';
   static const String timestamp = 'timestamp';
   static const String assignedCreators = 'assigned_creators';
 }

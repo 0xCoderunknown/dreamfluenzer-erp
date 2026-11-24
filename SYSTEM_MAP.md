@@ -11,7 +11,7 @@
 | :--- | :--- | :--- | :--- |
 | **Config** | [`lib/config/`](file:///k:/Android/dreamfluenzer_erp/lib/config) | Safe agency defaults, runtime configuration, Firestore constants | Operators edit ignored `assets/config/config.json`; never commit private config. |
 | **Domain** | [`lib/domain/`](file:///k:/Android/dreamfluenzer_erp/lib/domain) | Pure enums & business invariants ([`FroyoRules`](file:///k:/Android/dreamfluenzer_erp/lib/domain/froyo_rules.dart)) | Pure Dart. No Flutter or Firestore imports allowed. |
-| **Engines** | [`lib/engines/`](file:///k:/Android/dreamfluenzer_erp/lib/engines) | Financial, dashboard, proposal, and CRM computations | Pure Dart logic; cover calculations and boundary cases with focused unit tests. |
+| **Engines** | [`lib/engines/`](file:///k:/Android/dreamfluenzer_erp/lib/engines) | Financial, dashboard, proposal, and CRM computations | `revenue_engine.dart` and `crm_analytics_engine.dart` are pure Dart; `dashboard_auditor.dart` and `proposal_compiler_engine.dart` currently import `material_ui`. |
 | **Models** | [`lib/models/`](file:///k:/Android/dreamfluenzer_erp/lib/models) | Immutable entity schemas (`toMap`, `fromMap`, `copyWith`) | Must pass roundtrip serialization tests. |
 | **Services**| [`lib/services/`](file:///k:/Android/dreamfluenzer_erp/lib/services) | External IO wrappers ([`FirestoreService`](file:///k:/Android/dreamfluenzer_erp/lib/services/firestore_service.dart), [`AuditLoggerService`](file:///k:/Android/dreamfluenzer_erp/lib/services/audit_logger_service.dart), [`lib/services/pdf/`](file:///k:/Android/dreamfluenzer_erp/lib/services/pdf)) | Encapsulates Firestore queries & modular PDF builders (<500 lines). |
 | **Providers**|[`lib/providers/`](file:///k:/Android/dreamfluenzer_erp/lib/providers)| Reactive `ChangeNotifier` state & Firestore batch writes | Manages Firestore subscriptions & atomic writes. |
@@ -41,7 +41,7 @@
 
 | Engine | File Path | Primary Functions |
 | :--- | :--- | :--- |
-| `RevenueEngine` | [`lib/engines/revenue_engine.dart`](file:///k:/Android/dreamfluenzer_erp/lib/engines/revenue_engine.dart) | `calculateInvoice()`, `calculateAdvancePool()`, `calculateDistributedGmv()`, `aggregateLedger()` |
+| `RevenueEngine` | [`lib/engines/revenue_engine.dart`](file:///k:/Android/dreamfluenzer_erp/lib/engines/revenue_engine.dart) | `calculateInvoice()`, `calculateAvailableAdvancePool()`, `calculateProjectLogistics()`, `calculateProjectProgress()`, `aggregateMasterLedger()` |
 | `DashboardAuditor` | [`lib/engines/dashboard_auditor.dart`](file:///k:/Android/dreamfluenzer_erp/lib/engines/dashboard_auditor.dart) | `auditFinancials()`, `calculateRevenueVelocity()`, `filterAnomalies()` |
 | `CrmAnalyticsEngine` | [`lib/engines/crm_analytics_engine.dart`](file:///k:/Android/dreamfluenzer_erp/lib/engines/crm_analytics_engine.dart) | CRM pipeline analytics and metrics |
 | `FroyoRules` | [`lib/domain/froyo_rules.dart`](file:///k:/Android/dreamfluenzer_erp/lib/domain/froyo_rules.dart) | `canArchiveProject()` (Archive Lock), `validateAdvancePayment()` (Advance Safety Net) |

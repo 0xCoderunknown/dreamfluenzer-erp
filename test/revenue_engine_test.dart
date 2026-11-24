@@ -5,6 +5,8 @@ import 'package:dreamfluenzer_erp/models/campaign_model.dart';
 import 'package:dreamfluenzer_erp/models/creator_model.dart';
 import 'package:dreamfluenzer_erp/models/project_model.dart';
 
+import 'fixtures/mock_factory.dart';
+
 void main() {
   group('RevenueEngine — Invoice Calculations', () {
     test('Calculates invoice without GST (GST inclusive / false)', () {
@@ -355,6 +357,56 @@ void main() {
       expect(ledger.pendingInvoices.length, 1);
       expect(ledger.pendingPayouts.length, 1);
       expect(ledger.pendingPayouts.first['isUrgent'], isTrue);
+    });
+
+    test('Margin excludes GST on GST-exclusive projects', () {
+      final project = MockFactory.dummyProject(
+        id: 'p1',
+        baseBudget: 100000.0,
+        isGstExclusive: true, // 18% GST added to invoice = 118,000
+        advanceReceived: 50000.0,
+      );
+
+      final invoice = RevenueEngine.calculateInvoice(project);
+      expect(invoice.subtotal, equals(100000.0));
+      expect(invoice.gstAmount, equals(18000.0));
+      expect(invoice.grandTotal, equals(118000.0));
+
+      final campaign = MockFactory.dummyCampaign(
+        id: 'camp1',
+        projectId: 'p1',
+        expenses: 10000.0,
+        assignedCreators: [
+          MockFactory.dummyAssignedCreator(
+            creatorId: 'cr1',
+            agreedPayout: 40000.0,
+            advancePaid: 10000.0,
+            pipelineStatus: PipelineStatus.postedLive,
+            isPaid: true,
+          ),
+        ],
+      );
+
+      // Total campaign costs = 10,000 (expenses) + 40,000 (creator) = 50,000
+      expect(RevenueEngine.totalCampaignCosts([campaign]), equals(50000.0));
+
+      // Operating margin MUST be based on net revenue (100,000), NOT effectiveBudget (118,000)
+      expect(
+        RevenueEngine.operatingMargin(project, [campaign]),
+        equals(50000.0),
+      );
+      expect(
+        RevenueEngine.operatingMarginPct(project, [campaign]),
+        equals(50.0),
+      );
+
+      final creator = MockFactory.dummyCreator(id: 'cr1', baseRate: 40000);
+      final ledger = RevenueEngine.calculateLedger(
+        projects: [project],
+        campaigns: [campaign],
+        creators: [creator],
+      );
+      expect(ledger.projectedMargin, equals(50000.0));
     });
   });
 }
