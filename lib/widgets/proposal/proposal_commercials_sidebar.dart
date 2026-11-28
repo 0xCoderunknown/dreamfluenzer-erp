@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../models/creator_model.dart';
 import '../../models/proposal_model.dart';
@@ -119,7 +120,7 @@ class _ProposalCommercialsSidebarState
 
   @override
   Widget build(BuildContext context) {
-    final currencyFmt = NumberFormat('#,##0', 'en_IN');
+    final currencyFmt = AppFormatters.inrCurrency;
 
     final activeCreatorId =
         widget.assignedCreators.any((c) => c.id == _selectedAddOnCreatorId)

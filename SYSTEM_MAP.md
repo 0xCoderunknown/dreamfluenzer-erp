@@ -11,14 +11,14 @@
 | :--- | :--- | :--- | :--- |
 | **Config** | [`lib/config/`](file:///k:/Android/dreamfluenzer_erp/lib/config) | Safe agency defaults, runtime configuration, Firestore constants | Operators edit ignored `assets/config/config.json`; never commit private config. |
 | **Domain** | [`lib/domain/`](file:///k:/Android/dreamfluenzer_erp/lib/domain) | Pure enums & business invariants ([`FroyoRules`](file:///k:/Android/dreamfluenzer_erp/lib/domain/froyo_rules.dart)) | Pure Dart. No Flutter or Firestore imports allowed. |
-| **Engines** | [`lib/engines/`](file:///k:/Android/dreamfluenzer_erp/lib/engines) | Financial, dashboard, proposal, and CRM computations | `revenue_engine.dart` and `crm_analytics_engine.dart` are pure Dart; `dashboard_auditor.dart` and `proposal_compiler_engine.dart` currently import `material_ui`. |
+| **Engines** | [`lib/engines/`](file:///k:/Android/dreamfluenzer_erp/lib/engines) | Financial, dashboard, proposal, and CRM computations | Pure Dart logic (zero Flutter UI imports); cover calculations and boundary cases with focused unit tests. |
 | **Models** | [`lib/models/`](file:///k:/Android/dreamfluenzer_erp/lib/models) | Immutable entity schemas (`toMap`, `fromMap`, `copyWith`) | Must pass roundtrip serialization tests. |
 | **Services**| [`lib/services/`](file:///k:/Android/dreamfluenzer_erp/lib/services) | External IO wrappers ([`FirestoreService`](file:///k:/Android/dreamfluenzer_erp/lib/services/firestore_service.dart), [`AuditLoggerService`](file:///k:/Android/dreamfluenzer_erp/lib/services/audit_logger_service.dart), [`lib/services/pdf/`](file:///k:/Android/dreamfluenzer_erp/lib/services/pdf)) | Encapsulates Firestore queries & modular PDF builders (<500 lines). |
 | **Providers**|[`lib/providers/`](file:///k:/Android/dreamfluenzer_erp/lib/providers)| Reactive `ChangeNotifier` state & Firestore batch writes | Manages Firestore subscriptions & atomic writes. |
 | **Router** | [`lib/router/`](file:///k:/Android/dreamfluenzer_erp/lib/router) | `GoRouter` configuration & auth redirect guard | Guard routes based on `AuthProvider.user`. |
 | **Screens** | [`lib/screens/`](file:///k:/Android/dreamfluenzer_erp/lib/screens) | Full-page responsive views | Kept slim. Delegates complex UI to widgets. |
 | **Theme** | [`lib/theme/`](file:///k:/Android/dreamfluenzer_erp/lib/theme) | Design tokens, color palette, responsive breakpoints | Single source of truth for colors and typography. |
-| **Utils** | [`lib/utils/`](file:///k:/Android/dreamfluenzer_erp/lib/utils) | Pure formatters and validators | Pure helper functions. |
+| **Utils** | [`lib/utils/`](file:///k:/Android/dreamfluenzer_erp/lib/utils) | Pure formatters ([`AppFormatters`](file:///k:/Android/dreamfluenzer_erp/lib/utils/formatters.dart)) and validators | Pure helper functions; reuse shared formatters instead of inline `NumberFormat`/`DateFormat`. |
 | **Widgets** | [`lib/widgets/`](file:///k:/Android/dreamfluenzer_erp/lib/widgets) | Modular presentation sub-components | Keep under 500 lines. Use existing barrels where available. |
 
 ---

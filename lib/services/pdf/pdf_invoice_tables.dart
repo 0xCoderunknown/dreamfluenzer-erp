@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -112,7 +115,7 @@ pw.Widget buildInvoiceHeader({
           pw.SizedBox(height: 3),
           buildInvoiceMeta(
             label: 'Date',
-            value: DateFormat('dd MMM yyyy').format(now),
+            value: AppFormatters.mediumDate.format(now),
             fonts: fonts,
           ),
           pw.SizedBox(height: _Dt.sp2),

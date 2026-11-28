@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+
+import '../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../domain/app_enums.dart';
@@ -185,7 +187,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
       project,
       campaigns,
     );
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
 
     return Container(
       width: double.infinity,
@@ -377,7 +379,7 @@ class _DeadlineIndicator extends StatelessWidget {
         Icon(Icons.calendar_today_outlined, size: 14, color: color),
         const SizedBox(width: 6),
         Text(
-          DateFormat('dd MMM yyyy').format(deadline),
+          AppFormatters.mediumDate.format(deadline),
           style: TextStyle(
             color: color,
             fontSize: 13,

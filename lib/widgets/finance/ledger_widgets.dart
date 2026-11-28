@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../theme/app_theme.dart';
 
@@ -69,7 +70,7 @@ class LedgerInvoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       title: Text(
@@ -115,7 +116,7 @@ class LedgerPayoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       title: Row(

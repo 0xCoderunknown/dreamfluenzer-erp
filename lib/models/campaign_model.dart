@@ -12,7 +12,6 @@ class CampaignInventory {
   final int totalQuantity;
   final double gmvPerUnit; // Tracks the perceived barter value
   final bool isReturnable; // e.g., Sony Camera = true, Face Wash = false
-  // TODO: [Roadmap Scaffolding] Planned for Warehouse Stock Tracking Module.
   final InventoryStatus status;
 
   const CampaignInventory({

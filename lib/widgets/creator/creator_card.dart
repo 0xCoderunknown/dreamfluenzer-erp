@@ -1,5 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -17,7 +19,7 @@ class CreatorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final allCampaigns = context.watch<CampaignProvider>().campaigns;
     final activeCampaigns = CrmAnalyticsEngine.getActiveTasksForCreator(
       creator.id,

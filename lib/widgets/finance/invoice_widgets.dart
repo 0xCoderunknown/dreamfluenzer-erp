@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../engines/revenue_engine.dart';
 import '../../models/campaign_model.dart';
@@ -24,7 +25,7 @@ class InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final invoice = RevenueEngine.calculateInvoice(project);
 
     // --- Safe Fallback Logic ---

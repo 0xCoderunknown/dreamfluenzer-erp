@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../domain/app_enums.dart';
 import '../../models/campaign_model.dart';
@@ -141,7 +143,7 @@ class CampaignTrackingColumn extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Target: ${DateFormat('dd MMM yyyy').format(ac.individualDeadline)}',
+                                'Target: ${AppFormatters.mediumDate.format(ac.individualDeadline)}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color:

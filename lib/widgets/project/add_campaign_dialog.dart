@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../models/campaign_model.dart';
 import '../../models/project_model.dart';
@@ -26,7 +27,7 @@ class AddCampaignDialogState extends State<AddCampaignDialog> {
     super.initState();
     _titleCtrl = TextEditingController(
       text:
-          '${widget.project.projectName} - ${DateFormat('MMM').format(DateTime.now())}',
+          '${widget.project.projectName} - ${AppFormatters.monthOnly.format(DateTime.now())}',
     );
   }
 

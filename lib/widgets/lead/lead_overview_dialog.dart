@@ -1,6 +1,9 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -21,7 +24,7 @@ class LeadOverviewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final proposals = context.select<ProposalProvider, List<Proposal>>(
       (prov) => prov.getProposalsForLead(lead.id),
     );

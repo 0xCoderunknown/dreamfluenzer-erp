@@ -1,4 +1,5 @@
-import 'package:intl/intl.dart';
+import '../../utils/formatters.dart';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -26,12 +27,13 @@ class PdfProposalBuilder {
     CreatorProvider creatorProvider,
   ) async {
     final doc = pw.Document();
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final fonts = _fonts();
     final now = DateTime.now();
-    final dateStr = DateFormat('dd MMMM yyyy').format(now);
-    final validUntil = DateFormat('dd MMMM yyyy')
-        .format(now.add(const Duration(days: 30)));
+    final dateStr = AppFormatters.fullDate.format(now);
+    final validUntil = AppFormatters.fullDate.format(
+      now.add(const Duration(days: 30)),
+    );
 
     final cardDataList = proposal.creators.map((pc) {
       final original = creatorProvider.creators.firstWhere(

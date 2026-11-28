@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +6,7 @@ import '../config/agency_config.dart';
 import '../config/proposal_templates.dart';
 import '../domain/app_enums.dart';
 import '../engines/proposal_compiler_engine.dart';
+import '../models/creator_model.dart';
 import '../models/lead_model.dart';
 import '../models/proposal_model.dart';
 import '../providers/creator_provider.dart';
@@ -165,90 +166,17 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Card(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.grey.shade200),
-                      ),
-                      color: Colors.white,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'CAMPAIGN DETAILS',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.grey,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: DropdownButtonFormField<ProposalType>(
-                                    initialValue: _selectedProposalType,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Campaign Type',
-                                      isDense: true,
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    items: ProposalType.values.map((t) {
-                                      return DropdownMenuItem(
-                                        value: t,
-                                        child: Text(
-                                          t.value,
-                                          style: const TextStyle(fontSize: 13),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (val) {
-                                      if (val != null) {
-                                        setState(() {
-                                          _selectedProposalType = val;
-                                          _customObjectiveCtrl.text =
-                                              ProposalTextBlueprintManager.getDefaultObjectiveText(
-                                                widget.lead.businessName,
-                                              );
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  flex: 1,
-                                  child: TextFormField(
-                                    controller: _locationCityCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: 'City',
-                                      isDense: true,
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _customObjectiveCtrl,
-                              maxLines: 2,
-                              decoration: const InputDecoration(
-                                labelText: 'Campaign Objective',
-                                hintText: 'e.g. Get 300+ new customers to visit our store via Instagram Reels.',
-                                border: OutlineInputBorder(),
-                              ),
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ProposalCampaignDetailsCard(
+                      selectedProposalType: _selectedProposalType,
+                      locationCityController: _locationCityCtrl,
+                      customObjectiveController: _customObjectiveCtrl,
+                      onProposalTypeChanged: (val) => setState(() {
+                        _selectedProposalType = val;
+                        _customObjectiveCtrl.text =
+                            ProposalTextBlueprintManager.getDefaultObjectiveText(
+                              widget.lead.businessName,
+                            );
+                      }),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -310,39 +238,7 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
                                   creator.id,
                                 );
 
-                                if (!_payoutControllers.containsKey(
-                                  creator.id,
-                                )) {
-                                  _payoutControllers[creator
-                                      .id] = TextEditingController(
-                                    text: creator.baseRate.toStringAsFixed(0),
-                                  );
-                                }
-                                if (!_usageRightsControllers.containsKey(
-                                  creator.id,
-                                )) {
-                                  _usageRightsControllers[creator.id] =
-                                      TextEditingController(
-                                        text: ProposalTextBlueprintManager
-                                            .defaultUsageRights,
-                                      );
-                                }
-                                if (!_exclusivityControllers.containsKey(
-                                  creator.id,
-                                )) {
-                                  _exclusivityControllers[creator.id] =
-                                      TextEditingController(
-                                        text: ProposalTextBlueprintManager
-                                            .defaultExclusivity,
-                                      );
-                                }
-                                if (!_deliverableSelections.containsKey(
-                                  creator.id,
-                                )) {
-                                  _deliverableSelections[creator.id] = {
-                                    DeliverableType.reel: 0,
-                                  };
-                                }
+                                _ensureCreatorControllers(creator);
 
                                 return Card(
                                   elevation: 0,
@@ -425,6 +321,29 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
     );
   }
 
+  void _ensureCreatorControllers(Creator creator) {
+    _payoutControllers.putIfAbsent(
+      creator.id,
+      () => TextEditingController(text: creator.baseRate.toStringAsFixed(0)),
+    );
+    _usageRightsControllers.putIfAbsent(
+      creator.id,
+      () => TextEditingController(
+        text: ProposalTextBlueprintManager.defaultUsageRights,
+      ),
+    );
+    _exclusivityControllers.putIfAbsent(
+      creator.id,
+      () => TextEditingController(
+        text: ProposalTextBlueprintManager.defaultExclusivity,
+      ),
+    );
+    _deliverableSelections.putIfAbsent(
+      creator.id,
+      () => {DeliverableType.reel: 0},
+    );
+  }
+
   Future<void> _compileAndCommitProposalToLedger({
     required bool exportPdf,
   }) async {
@@ -438,17 +357,30 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
 
     final allRosterCreators = context.read<CreatorProvider>().creators;
 
-    final newProposal = ProposalCompilerEngine.compile(
-      existingProposalId: widget.existingProposal?.id,
+    final compiledProposal = ProposalCompilerEngine.compile(
+      proposalId: widget.existingProposal?.id ?? '',
       leadId: widget.lead.id,
       proposalType: _selectedProposalType,
       selectedCreatorIds: _selectedCreatorIds,
       addOnsList: _addOnsList,
       agencyFee: double.tryParse(_agencyFeeCtrl.text) ?? 0.0,
       internalNotes: _internalNotesCtrl.text.trim(),
-      payoutControllers: _payoutControllers,
-      usageRightsControllers: _usageRightsControllers,
-      exclusivityControllers: _exclusivityControllers,
+      payoutOverrides: {
+        for (final id in _selectedCreatorIds)
+          id: ?double.tryParse(_payoutControllers[id]?.text ?? ''),
+      },
+      usageRightsByCreator: {
+        for (final id in _selectedCreatorIds)
+          if (_usageRightsControllers[id]?.text.trim() case final s?
+              when s.isNotEmpty)
+            id: s,
+      },
+      exclusivityByCreator: {
+        for (final id in _selectedCreatorIds)
+          if (_exclusivityControllers[id]?.text.trim() case final s?
+              when s.isNotEmpty)
+            id: s,
+      },
       deliverableSelections: _deliverableSelections,
       allRosterCreators: allRosterCreators,
       defaultStatus: widget.existingProposal?.status ?? ProposalStatus.draft,
@@ -456,16 +388,18 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
     );
 
     final provider = context.read<ProposalProvider>();
+    final Proposal savedProposal;
     if (widget.existingProposal != null) {
-      await provider.updateProposal(newProposal);
+      await provider.updateProposal(compiledProposal);
+      savedProposal = compiledProposal;
     } else {
-      await provider.addProposal(newProposal);
+      savedProposal = await provider.addProposal(compiledProposal);
     }
 
     if (exportPdf && mounted) {
       final creatorProvider = context.read<CreatorProvider>();
       await PdfService.generatePitchPdf(
-        newProposal,
+        savedProposal,
         leadProvider,
         creatorProvider,
       );

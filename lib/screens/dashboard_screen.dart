@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+
+import '../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../config/agency_config.dart';
@@ -14,8 +16,8 @@ import '../widgets/dashboard/dashboard_widgets.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
-  static final _currencyFmt = NumberFormat('#,##0', 'en_IN');
-  static final _dateFmt = DateFormat('dd MMM');
+  static final _currencyFmt = AppFormatters.inrCurrency;
+  static final _dateFmt = AppFormatters.shortDate;
 
   String _calculateGreeting() {
     final hour = DateTime.now().hour;
@@ -210,18 +212,45 @@ class DashboardScreen extends StatelessWidget {
         if (actions.isEmpty)
           _buildAllClear()
         else
-          ...actions.map(
-            (action) => DashboardActionTile(
-              icon: action.icon,
-              color: action.color,
+          ...actions.map((action) {
+            final (icon, color) = _actionVisuals(action.kind);
+            return DashboardActionTile(
+              icon: icon,
+              color: color,
               title: action.title,
               subtitle: action.subtitle,
               onTap: () => context.go(action.targetRoute),
-            ),
-          ),
+            );
+          }),
       ],
     );
   }
+
+  (IconData, Color) _actionVisuals(DashboardActionKind kind) => switch (kind) {
+    DashboardActionKind.overdueProject => (Icons.timer_off_rounded, Colors.red),
+    DashboardActionKind.traineePayout => (
+      Icons.school_rounded,
+      Colors.blueGrey,
+    ),
+    DashboardActionKind.creatorPayout => (
+      Icons.money_off_rounded,
+      AppTheme.primaryPurple,
+    ),
+    DashboardActionKind.sandboxBlocked => (
+      Icons.warning_amber_rounded,
+      Colors.amber.shade600,
+    ),
+    DashboardActionKind.lateContent => (
+      Icons.warning_amber_rounded,
+      Colors.orange.shade800,
+    ),
+    DashboardActionKind.reviewNeeded => (Icons.preview_rounded, Colors.blue),
+    DashboardActionKind.shipInventory => (Icons.inventory_2, Colors.orange),
+    DashboardActionKind.retrieveInventory => (
+      Icons.assignment_return_rounded,
+      Colors.red,
+    ),
+  };
 
   Widget _buildPipeline(BuildContext context, List<Project> displayProjects) {
     return Column(

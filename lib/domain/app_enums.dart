@@ -230,7 +230,6 @@ enum DeliverableType {
 // 7. INVENTORY & LOGISTICS (The Supply Chain)
 // ===========================================================================
 
-// TODO: [Roadmap Scaffolding] Planned for Warehouse Stock Tracking & Logistics Module.
 enum InventoryStatus {
   waitingOnBrand('Waiting on Brand'),
   receivedAtHQ('Received at Office');

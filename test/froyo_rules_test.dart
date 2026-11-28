@@ -1,26 +1,17 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:dreamfluenzer_erp/config/rule_messages.dart';
 import 'package:dreamfluenzer_erp/domain/app_enums.dart';
 import 'package:dreamfluenzer_erp/domain/froyo_rules.dart';
-import 'package:dreamfluenzer_erp/models/campaign_model.dart';
-import 'package:dreamfluenzer_erp/models/project_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures/mock_factory.dart';
 
 void main() {
   group('FroyoRules — canArchiveProject (Archive Lock)', () {
-    final baseProject = Project(
+    final baseProject = MockFactory.dummyProject(
       id: 'p1',
-      clientId: 'c1',
-      projectName: 'Test Project',
-      leadName: '',
-      dealType: DealType.cash,
-      status: ProjectStatus.active,
-      deadline: DateTime.now(),
-      billingModel: BillingModel.oneOff,
-      durationMonths: 1,
       baseBudget: 50000,
       isGstExclusive: false,
       advanceReceived: 50000,
-      createdAt: DateTime.now(),
     );
 
     test('Fails when project has zero campaigns', () {
@@ -32,12 +23,10 @@ void main() {
 
     test('Fails when a campaign has zero assigned creators', () {
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
           title: 'Empty Campaign',
-          cycleEndDate: DateTime.now(),
-          expenses: 0,
           assignedCreators: [],
         ),
       ];
@@ -55,21 +44,13 @@ void main() {
       'Fails when an assigned creator is still mid-pipeline (Reviewing)',
       () {
         final campaigns = [
-          Campaign(
+          MockFactory.dummyCampaign(
             id: 'camp1',
             projectId: 'p1',
-            title: 'Live Campaign',
-            cycleEndDate: DateTime.now(),
-            expenses: 0,
             assignedCreators: [
-              AssignedCreator(
-                creatorId: 'cr1',
+              MockFactory.dummyAssignedCreator(
                 creatorName: 'Rahul Sharma',
-                individualDeadline: DateTime.now(),
-                agreedPayout: 10000,
                 pipelineStatus: PipelineStatus.reviewing,
-                isPaid: false,
-                deliverables: [],
               ),
             ],
           ),
@@ -92,21 +73,14 @@ void main() {
       'Fails when creator reached postedLive but is not yet marked isPaid',
       () {
         final campaigns = [
-          Campaign(
+          MockFactory.dummyCampaign(
             id: 'camp1',
             projectId: 'p1',
-            title: 'Live Campaign',
-            cycleEndDate: DateTime.now(),
-            expenses: 0,
             assignedCreators: [
-              AssignedCreator(
-                creatorId: 'cr1',
+              MockFactory.dummyAssignedCreator(
                 creatorName: 'Aarav Patel',
-                individualDeadline: DateTime.now(),
-                agreedPayout: 15000,
                 pipelineStatus: PipelineStatus.postedLive,
                 isPaid: false,
-                deliverables: [],
               ),
             ],
           ),
@@ -127,21 +101,13 @@ void main() {
 
     test('Passes when creator was dropped (terminal state)', () {
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
-          title: 'Live Campaign',
-          cycleEndDate: DateTime.now(),
-          expenses: 0,
           assignedCreators: [
-            AssignedCreator(
-              creatorId: 'cr1',
+            MockFactory.dummyAssignedCreator(
               creatorName: 'Dropped Creator',
-              individualDeadline: DateTime.now(),
-              agreedPayout: 15000,
               pipelineStatus: PipelineStatus.dropped,
-              isPaid: false,
-              deliverables: [],
             ),
           ],
         ),
@@ -155,21 +121,14 @@ void main() {
 
     test('Passes when all creators are postedLive and marked as isPaid', () {
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
-          title: 'Completed Campaign',
-          cycleEndDate: DateTime.now(),
-          expenses: 0,
           assignedCreators: [
-            AssignedCreator(
-              creatorId: 'cr1',
+            MockFactory.dummyAssignedCreator(
               creatorName: 'Priya Das',
-              individualDeadline: DateTime.now(),
-              agreedPayout: 20000,
               pipelineStatus: PipelineStatus.postedLive,
               isPaid: true,
-              deliverables: [],
             ),
           ],
         ),

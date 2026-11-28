@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../domain/app_enums.dart';
 import '../../models/creator_model.dart';
@@ -39,7 +40,7 @@ class ProposalRowItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFmt = NumberFormat('#,##0', 'en_IN');
+    final currencyFmt = AppFormatters.inrCurrency;
     final bool isBusy =
         creator.busyFrom != null &&
         creator.busyTo != null &&
@@ -366,7 +367,7 @@ class ProposalRowItem extends StatelessWidget {
                 const Icon(Icons.block, size: 14, color: Colors.red),
                 const SizedBox(width: 6),
                 Text(
-                  'AWAY: ${DateFormat('dd MMM').format(creator.busyFrom!)} to ${DateFormat('dd MMM').format(creator.busyTo!)}',
+                  'AWAY: ${AppFormatters.shortDate.format(creator.busyFrom!)} to ${AppFormatters.shortDate.format(creator.busyTo!)}',
                   style: const TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.bold,

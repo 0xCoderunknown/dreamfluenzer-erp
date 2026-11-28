@@ -7,24 +7,36 @@ All notable changes to **DreamFluenzer ERP** are documented here in reverse chro
 
 ---
 
-## [0.8.1] — 25-11-2026 — Governance, Documentation & Test Suite Cleanup
+## [0.8.2] - 28-11-2026
+
+### Added
+- **Shared Formatting Layer**: Centralized INR currency and Indian date formatters to eliminate per-build allocations across screens, widgets, and PDFs.
+- **Modular Proposal Brief**: Extracted the campaign brief card from the proposal workspace to keep presentation screens slim and maintainable.
 
 ### Changed
-- **AI Governance & Docs Alignment (`AGENTS.md`, `SYSTEM_MAP.md`, `README.md`):**
-  - Codified 100% AI-developed & AI-maintained guardrails, `material_ui` standard, Flutter `3.50+` / Dart `3.14+` requirements, and `snake_case` / `enum.value` Firestore serialization contracts.
-  - Corrected symbol references (`RevenueEngine.calculateAvailableAdvancePool`, `approvedByAgency`) and noted UI-coupled engine exceptions (`dashboard_auditor.dart`, `proposal_compiler_engine.dart`).
-- **Test Consolidation:**
-  - Migrated the GST-exclusive margin test into `test/revenue_engine_test.dart` using `MockFactory`.
+- **Pure-Dart Engine Isolation**: Decoupled dashboard auditing and proposal compilation from UI controllers and Firestore I/O, making all domain engines 100% pure Dart.
+- **Performance & Rebuild Scoping**: Pre-indexed campaign lookups by project, switched invoice and auditor scans to O(1) maps with scoped provider selectors, and verified WebAssembly (`--wasm`) builds.
+- **Toolchain & Test Hygiene**: Aligned CI with Flutter `3.50.1`, updated AI governance and routing docs, migrated core engine/rule suites to `MockFactory`, added proposal compiler tests, and renamed the UI kit smoke test suite.
 
 ### Removed
-- **Redundant Markdown Docs:**
-  - Deleted `CONTRIBUTING.md` and `docs/SCHEMA_AND_MODELS.md` to eliminate duplicate/drifting sources of truth (`lib/models/*.dart` + `SYSTEM_MAP.md` are authoritative).
-- **Duplicate Test Suite:**
-  - Deleted `test/rules_and_revenue_test.dart` (duplicated `test/froyo_rules_test.dart`).
+- **Unused Dependencies & Scaffolding**: Removed unused `google_fonts` and stripped inline roadmap `TODO` comments in favor of the backlog.
 
 ### Fixed
-- **Firestore Constant Mismatch (`lib/config/firestore_constants.dart`):**
-  - Fixed `CloudFields.clientId` from `'clientId'` to `'client_id'` and wired it into `ClientProvider.deleteClient`.
+- **Indian Currency Grouping**: Switched `AppFormatters.inrCurrency` to `en_IN` decimal grouping so Lakhs and Crores format accurately (`₹1,25,000`).
+
+---
+
+## [0.8.1] - 25-11-2026
+
+### Changed
+- **AI Governance & Documentation Alignment**: Standardized on 100% AI-maintained guardrails, `material_ui`, Flutter `3.50+` / Dart `3.14+`, `snake_case` Firestore keys, and `enum.value` serialization.
+- **Test Suite Consolidation**: Merged unique GST-exclusive margin coverage into the revenue engine suite using shared mock fixtures.
+
+### Removed
+- **Redundant Docs & Duplicate Tests**: Removed `CONTRIBUTING.md`, `docs/SCHEMA_AND_MODELS.md`, and the duplicate rules/revenue test file.
+
+### Fixed
+- **Firestore Client Query Constant**: Aligned `clientId` constant casing (`client_id`) with project documents and wired it into client deletion checks.
 
 ---
 

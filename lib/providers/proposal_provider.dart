@@ -66,12 +66,16 @@ class ProposalProvider extends ChangeNotifier {
 
   // ─── TITANIUM CRUD OPERATIONS ───
 
-  Future<void> addProposal(Proposal proposal) async {
+  Future<Proposal> addProposal(Proposal proposal) async {
     try {
+      final finalProposal = proposal.id.isEmpty
+          ? proposal.copyWith(id: _service.generateId(CloudPaths.proposals))
+          : proposal;
       await _service.setData(
-        path: '${CloudPaths.proposals}/${proposal.id}',
-        data: proposal.toMap(),
+        path: '${CloudPaths.proposals}/${finalProposal.id}',
+        data: finalProposal.toMap(),
       );
+      return finalProposal;
     } catch (e) {
       _handleError("Add Proposal", e);
       rethrow;

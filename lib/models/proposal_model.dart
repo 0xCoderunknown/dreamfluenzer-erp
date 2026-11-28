@@ -197,6 +197,7 @@ class Proposal {
   };
 
   Proposal copyWith({
+    String? id,
     ProposalType? proposalType,
     List<ProposedCreator>? creators,
     List<PitchAddOn>? addOns,
@@ -205,7 +206,7 @@ class Proposal {
     String? internalNotes,
   }) {
     return Proposal(
-      id: id,
+      id: id ?? this.id,
       leadId: leadId,
       proposalType: proposalType ?? this.proposalType,
       creators: creators ?? this.creators,

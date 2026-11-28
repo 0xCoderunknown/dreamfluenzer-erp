@@ -1,4 +1,5 @@
-import 'package:intl/intl.dart';
+import '../../utils/formatters.dart';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -24,7 +25,7 @@ class PdfInvoiceBuilder {
     List<Campaign> campaigns,
   ) async {
     final pdf = pw.Document();
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final fonts = _fonts();
     final invoice = RevenueEngine.calculateInvoice(project);
     final now = DateTime.now();
@@ -54,7 +55,7 @@ class PdfInvoiceBuilder {
         margin: const pw.EdgeInsets.symmetric(horizontal: 42, vertical: 38),
         footer: (ctx) => buildInvoiceRunningFooter(
           fonts: fonts,
-          dateStr: DateFormat('dd MMM yyyy').format(now),
+          dateStr: AppFormatters.mediumDate.format(now),
           context: ctx,
         ),
         build: (_) => [

@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -113,7 +115,7 @@ class _ProjectRowState extends State<ProjectRow> {
   @override
   Widget build(BuildContext context) {
     final p = widget.project;
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -198,7 +200,7 @@ class _ProjectRowState extends State<ProjectRow> {
 
               _ProjectTableCell(
                 flex: 2,
-                primaryText: DateFormat('dd MMM yyyy').format(p.deadline),
+                primaryText: AppFormatters.mediumDate.format(p.deadline),
                 primaryColor: p.isOverdue
                     ? Colors.red.shade600
                     : Colors.grey.shade600,

@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../domain/app_enums.dart';
 import '../../models/log_event_model.dart';
@@ -171,7 +172,7 @@ class _TimelineItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _getColor();
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
 
     return IntrinsicHeight(
       child: Row(
@@ -217,8 +218,7 @@ class _TimelineItem extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        DateFormat('dd MMM yyyy, hh:mm a')
-                            .format(log.timestamp),
+                        AppFormatters.dateTime.format(log.timestamp),
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey.shade500,

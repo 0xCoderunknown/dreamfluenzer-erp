@@ -1,5 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../models/campaign_model.dart';
 import '../../models/project_model.dart';
@@ -37,7 +39,7 @@ class _CampaignPanelState extends State<CampaignPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final dateFmt = DateFormat('dd MMM yyyy');
+    final dateFmt = AppFormatters.mediumDate;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),

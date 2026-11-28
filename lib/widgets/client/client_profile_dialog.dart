@@ -1,6 +1,9 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -23,7 +26,7 @@ class ClientProfileDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final projectProv = context.watch<ProjectProvider>();
 
     final clientProjects = projectProv.projects
@@ -399,7 +402,7 @@ class _ProjectColumn extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        DateFormat('dd MMM yyyy').format(p.deadline),
+                        AppFormatters.mediumDate.format(p.deadline),
                         style: const TextStyle(fontSize: 11),
                       ),
                       trailing: Text(

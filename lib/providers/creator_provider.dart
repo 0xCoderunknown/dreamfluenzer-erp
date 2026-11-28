@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
+
+import '../utils/formatters.dart';
 
 import '../config/agency_config.dart';
 import '../config/firestore_constants.dart';
@@ -191,7 +192,7 @@ class CreatorProvider extends ChangeNotifier {
       type: LogType.creator,
       action: 'STRIKE_ISSUED',
       note:
-          'Strike $newStrikeLevel issued. Cooldown probation active until: ${DateFormat('dd MMM yyyy').format(DateTime.now().add(const Duration(days: 60)))}',
+          'Strike $newStrikeLevel issued. Cooldown probation active until: ${AppFormatters.mediumDate.format(DateTime.now().add(const Duration(days: 60)))}',
       timestamp: DateTime.now(),
       actor: actor,
       reason: reason,

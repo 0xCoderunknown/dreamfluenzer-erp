@@ -1,5 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -31,7 +34,7 @@ class CreatorProfileDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final campaignProv = context.read<CampaignProvider>();
     final allCampaigns = campaignProv.campaigns;
-    final fmt = NumberFormat('#,##0', 'en_IN');
+    final fmt = AppFormatters.inrCurrency;
     final history = CrmAnalyticsEngine.getCampaignHistoryForCreator(
       creator.id,
       allCampaigns,
@@ -336,7 +339,7 @@ class CreatorProfileDialog extends StatelessWidget {
                   if (isBusy)
                     DreamStatusChip(
                       label:
-                          'Away: ${DateFormat('dd MMM').format(creator.busyFrom!)} - ${DateFormat('dd MMM').format(creator.busyTo!)}',
+                          'Away: ${AppFormatters.shortDate.format(creator.busyFrom!)} - ${AppFormatters.shortDate.format(creator.busyTo!)}',
                       customColor: Colors.red,
                     ),
                 ],

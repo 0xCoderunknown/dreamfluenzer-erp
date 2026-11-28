@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../engines/crm_analytics_engine.dart';
@@ -92,7 +94,7 @@ class CreatorVacationSwitchTile extends StatelessWidget {
         ),
         subtitle: Text(
           busyRange != null
-              ? 'Away: ${DateFormat('dd MMM').format(busyRange!.start)} to ${DateFormat('dd MMM').format(busyRange!.end)}'
+              ? 'Away: ${AppFormatters.shortDate.format(busyRange!.start)} to ${AppFormatters.shortDate.format(busyRange!.end)}'
               : 'Currently active and available for campaigns.',
           style: TextStyle(
             fontSize: 12,

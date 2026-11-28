@@ -13,13 +13,15 @@ class CampaignProvider extends ChangeNotifier {
   final FirestoreService _service = FirestoreService();
 
   List<Campaign> _campaigns = [];
+  List<Campaign> _unmodifiableCampaigns = const [];
+  Map<String, List<Campaign>> _campaignsByProject = const {};
   StreamSubscription? _campaignSub;
   String? _activeProjectId;
 
   bool _isLoading = true;
   String? _error;
 
-  List<Campaign> get campaigns => List.unmodifiable(_campaigns);
+  List<Campaign> get campaigns => _unmodifiableCampaigns;
 
   bool get isLoading => _isLoading;
 
@@ -54,6 +56,15 @@ class CampaignProvider extends ChangeNotifier {
         )
         .listen((list) {
           _campaigns = list.whereType<Campaign>().toList();
+          _unmodifiableCampaigns = List.unmodifiable(_campaigns);
+          final grouped = <String, List<Campaign>>{};
+          for (final camp in _campaigns) {
+            grouped.putIfAbsent(camp.projectId, () => []).add(camp);
+          }
+          _campaignsByProject = {
+            for (final entry in grouped.entries)
+              entry.key: List.unmodifiable(entry.value),
+          };
           _isLoading = false;
           _error = null;
           notifyListeners();
@@ -77,9 +88,8 @@ class CampaignProvider extends ChangeNotifier {
   // CAMPAIGN BASE CRUD
   // ===========================================================================
 
-  List<Campaign> campaignsForProject(String projectId) {
-    return _campaigns.where((c) => c.projectId == projectId).toList();
-  }
+  List<Campaign> campaignsForProject(String projectId) =>
+      _campaignsByProject[projectId] ?? const [];
 
   Future<void> addCampaign(Campaign c) async {
     final finalCampaign = c.id.isEmpty

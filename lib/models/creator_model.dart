@@ -19,7 +19,6 @@ class Creator {
   final DateTime? busyTo;
 
   // ─── Milestone Tracking Clocks ───
-  // TODO: [Roadmap Scaffolding] Planned for Creator Milestone & Trial Lifecycle Tracking.
   final DateTime? trialStartedAt;
   final DateTime? trainingStartedAt;
 
@@ -33,7 +32,6 @@ class Creator {
   final int strikeLevel;
 
   // ─── Private Performance Engagement Anchors ───
-  // TODO: [Roadmap Scaffolding] Planned for Creator Performance & Engagement Analytics Module.
   final int totalSaves;
   final int totalSends;
   final double averageCompletionRate;

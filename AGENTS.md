@@ -62,6 +62,11 @@ Any code or proposal that violates these tenets is strictly **REJECTED**:
     - **Never introduce or retain backwards-compatibility shims, legacy fallbacks, deprecated API wrappers, or pre-3.50 framework adapters.**
     - All presentation imports strictly use `package:material_ui/material_ui.dart`. Any legacy `flutter/material.dart` code is strictly forbidden and must be purged immediately.
 
+11. **Law 11: Zero Autonomous Push, Deploy, or Version Bump:**
+    - **Never run `git push`** unless the PM explicitly commands `"push to git"`.
+    - **Never run `firebase deploy`** unless the PM explicitly commands `"push to hosting"`.
+    - **Never bump the version** in `pubspec.yaml`, `CHANGELOG.md`, or `README.md` unless the PM explicitly commands a version bump; log ongoing work under `## [Unreleased]` in `CHANGELOG.md`.
+
 ---
 
 ## 🏗️ 2. Architectural & Technical Stack Rules
@@ -70,7 +75,7 @@ Any code or proposal that violates these tenets is strictly **REJECTED**:
 |---|---|---|
 | **Framework** | Flutter 3.50+ (Web, Desktop, Mobile) | Responsive design across 1920×1080 to mobile. |
 | **UI Library** | `material_ui` (`package:material_ui/material_ui.dart`) | Strictly import `material_ui`. Deprecated `package:flutter/material.dart` is strictly forbidden. |
-| **Domain Engines** | Pure Dart (`lib/engines/`, `lib/domain/`) | **Zero Flutter UI dependencies** in `lib/domain/`, `revenue_engine.dart`, and `crm_analytics_engine.dart`. (`dashboard_auditor.dart` and `proposal_compiler_engine.dart` currently import `material_ui` and are legacy exceptions queued for pure-Dart extraction.) |
+| **Domain Engines** | Pure Dart (`lib/engines/`, `lib/domain/`) | **Zero Flutter UI dependencies.** Financial formulas, margins, audit checks, and proposal compilation belong strictly in pure engines. |
 | **State Management** | **Provider** (`ChangeNotifierProvider`) | Strictly Provider only. Do not mix Riverpod, Bloc, or ad-hoc globals. |
 | **Backend & DB** | Cloud Firestore | Follow `lib/models/*.dart` (`toMap()` / `fromMap()`) and [SYSTEM_MAP.md](SYSTEM_MAP.md). Never invent arbitrary field names. |
 | **Navigation** | `GoRouter` | Declarative routing with auth redirect guarding. |
@@ -95,11 +100,12 @@ You are being managed by a strict Product Manager. Follow this exact workflow:
 - **Model & Test Sync:** Every model change must update `toMap()`, `fromMap()`, `copyWith()`, and [`test/fixtures/mock_factory.dart`](test/fixtures/mock_factory.dart), and pass `test/models_serialization_test.dart`.
 - **Pure Engines & Cleanup:** Always write pure formulas with dedicated tests in `test/`. Remove dead code, unused imports, and orphaned files immediately—never leave commented-out code or dummy mocks in `lib/`.
 
-### Step 3: Verification Gate
+### Step 3: Verification Gate & Changelog Standard
 - After making changes, always ensure:
   - Code compiles cleanly with `flutter analyze` (Zero errors, zero warnings).
   - All automated unit and widget tests pass with `flutter test`.
   - Invariant gate passes: `dart run tool/verify_invariants.dart`.
+- **Changelog Standard:** Keep `CHANGELOG.md` entries in `### Added` → `### Changed` → `### Removed` → `### Fixed` order (with `DD-MM-YYYY` dates and `## [Unreleased]` for unreleased work), using concise capability-level summary points rather than per-file or per-method lists.
 
 ---
 

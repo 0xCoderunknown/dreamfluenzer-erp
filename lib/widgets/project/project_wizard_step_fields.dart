@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../domain/app_enums.dart';
 import '../../theme/app_theme.dart';
@@ -226,7 +227,7 @@ class ProjectWizardProjectFields extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
             subtitle: Text(
-              DateFormat('dd MMM yyyy').format(deadline),
+              AppFormatters.mediumDate.format(deadline),
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 color: AppTheme.primaryDark,

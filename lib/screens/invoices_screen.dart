@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/app_enums.dart';
@@ -26,13 +26,17 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final projectProv = context.watch<ProjectProvider>();
-    final campaignProv = context.watch<CampaignProvider>();
-
-    final projects = projectProv.projects;
-    final allCampaigns = campaignProv.campaigns;
-    final clients = context.watch<ClientProvider>().clients;
-    final filtered = _getFilteredProjects(projects, clients);
+    final projects = context.select<ProjectProvider, List<Project>>(
+      (p) => p.projects,
+    );
+    final allCampaigns = context.select<CampaignProvider, List<Campaign>>(
+      (c) => c.campaigns,
+    );
+    final clients = context.select<ClientProvider, List<Client>>(
+      (c) => c.clients,
+    );
+    final clientMap = {for (final c in clients) c.id: c};
+    final filtered = _getFilteredProjects(projects, clientMap);
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
@@ -56,23 +60,19 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   List<Project> _getFilteredProjects(
     List<Project> projects,
-    List<Client> clients,
+    Map<String, Client> clientMap,
   ) {
+    final search = _query.toLowerCase();
     return projects
         .where((p) => p.dealType != DealType.prGift) // Only billable
         .where((p) {
           final invoice = RevenueEngine.calculateInvoice(p);
           if (_showPaid != invoice.isPaid) return false;
+          if (search.isEmpty) return true;
 
-          final client = clients.where((c) => c.id == p.clientId).firstOrNull;
-          final matchesQuery =
-              p.projectName.toLowerCase().contains(_query.toLowerCase()) ||
-              (client?.businessName.toLowerCase().contains(
-                    _query.toLowerCase(),
-                  ) ??
-                  false);
-
-          return matchesQuery;
+          final client = clientMap[p.clientId];
+          return p.projectName.toLowerCase().contains(search) ||
+              (client?.businessName.toLowerCase().contains(search) ?? false);
         })
         .toList()
       ..sort((a, b) => a.deadline.compareTo(b.deadline));

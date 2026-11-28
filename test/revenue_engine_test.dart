@@ -1,29 +1,17 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:dreamfluenzer_erp/domain/app_enums.dart';
 import 'package:dreamfluenzer_erp/engines/revenue_engine.dart';
-import 'package:dreamfluenzer_erp/models/campaign_model.dart';
-import 'package:dreamfluenzer_erp/models/creator_model.dart';
-import 'package:dreamfluenzer_erp/models/project_model.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures/mock_factory.dart';
 
 void main() {
   group('RevenueEngine — Invoice Calculations', () {
     test('Calculates invoice without GST (GST inclusive / false)', () {
-      final project = Project(
+      final project = MockFactory.dummyProject(
         id: 'p1',
-        clientId: 'c1',
-        projectName: 'Summer Campaign',
-        leadName: 'Lead 1',
-        dealType: DealType.cash,
-        status: ProjectStatus.active,
-        deadline: DateTime(2026, 6, 1),
-        billingModel: BillingModel.oneOff,
-        durationMonths: 1,
         baseBudget: 100000,
         isGstExclusive: false,
         advanceReceived: 30000,
-        createdAt: DateTime(2026, 1, 1),
       );
 
       final math = RevenueEngine.calculateInvoice(project);
@@ -37,20 +25,11 @@ void main() {
     });
 
     test('Calculates invoice with 18% GST (GST exclusive / true)', () {
-      final project = Project(
+      final project = MockFactory.dummyProject(
         id: 'p2',
-        clientId: 'c1',
-        projectName: 'Winter Campaign',
-        leadName: 'Lead 2',
-        dealType: DealType.cash,
-        status: ProjectStatus.active,
-        deadline: DateTime(2026, 12, 1),
-        billingModel: BillingModel.oneOff,
-        durationMonths: 1,
         baseBudget: 100000,
         isGstExclusive: true,
         advanceReceived: 118000,
-        createdAt: DateTime(2026, 1, 1),
       );
 
       final math = RevenueEngine.calculateInvoice(project);
@@ -64,20 +43,13 @@ void main() {
     });
 
     test('Calculates Retainer total contract value across multiple months', () {
-      final project = Project(
+      final project = MockFactory.dummyProject(
         id: 'p3',
-        clientId: 'c1',
-        projectName: 'Annual Retainer',
-        leadName: 'Lead 3',
-        dealType: DealType.cash,
-        status: ProjectStatus.active,
-        deadline: DateTime(2026, 12, 31),
         billingModel: BillingModel.retainer,
         durationMonths: 6,
-        baseBudget: 50000, // 50k per month for 6 months = 300k
+        baseBudget: 50000,
         isGstExclusive: false,
         advanceReceived: 100000,
-        createdAt: DateTime(2026, 1, 1),
       );
 
       final math = RevenueEngine.calculateInvoice(project);
@@ -92,55 +64,31 @@ void main() {
     test(
       'Calculates available advance pool subtracting other creator advances',
       () {
-        final project = Project(
+        final project = MockFactory.dummyProject(
           id: 'p1',
-          clientId: 'c1',
-          projectName: 'Test Proj',
-          leadName: '',
-          dealType: DealType.cash,
-          status: ProjectStatus.active,
-          deadline: DateTime.now(),
-          billingModel: BillingModel.oneOff,
-          durationMonths: 1,
-          baseBudget: 100000,
           isGstExclusive: false,
           advanceReceived: 50000,
-          createdAt: DateTime.now(),
         );
 
         final campaigns = [
-          Campaign(
+          MockFactory.dummyCampaign(
             id: 'camp1',
             projectId: 'p1',
-            title: 'Camp 1',
-            cycleEndDate: DateTime.now(),
-            expenses: 0,
             assignedCreators: [
-              AssignedCreator(
+              MockFactory.dummyAssignedCreator(
                 creatorId: 'c1',
-                creatorName: 'Creator 1',
-                individualDeadline: DateTime.now(),
                 agreedPayout: 30000,
-                pipelineStatus: PipelineStatus.draftRequested,
-                isPaid: false,
                 advancePaid: 20000,
-                deliverables: [],
               ),
-              AssignedCreator(
+              MockFactory.dummyAssignedCreator(
                 creatorId: 'c2',
-                creatorName: 'Creator 2',
-                individualDeadline: DateTime.now(),
                 agreedPayout: 20000,
-                pipelineStatus: PipelineStatus.draftRequested,
-                isPaid: false,
                 advancePaid: 0,
-                deliverables: [],
               ),
             ],
           ),
         ];
 
-        // Checking pool available for Creator 2
         final pool = RevenueEngine.calculateAvailableAdvancePool(
           project,
           campaigns,
@@ -148,44 +96,26 @@ void main() {
           'camp1',
         );
 
-        expect(pool, 30000.0); // 50000 - 20000 = 30000
+        expect(pool, 30000.0);
       },
     );
 
     test('Advance pool never returns negative values', () {
-      final project = Project(
+      final project = MockFactory.dummyProject(
         id: 'p1',
-        clientId: 'c1',
-        projectName: 'Test Proj',
-        leadName: '',
-        dealType: DealType.cash,
-        status: ProjectStatus.active,
-        deadline: DateTime.now(),
-        billingModel: BillingModel.oneOff,
-        durationMonths: 1,
-        baseBudget: 100000,
         isGstExclusive: false,
         advanceReceived: 10000,
-        createdAt: DateTime.now(),
       );
 
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
-          title: 'Camp 1',
-          cycleEndDate: DateTime.now(),
-          expenses: 0,
           assignedCreators: [
-            AssignedCreator(
+            MockFactory.dummyAssignedCreator(
               creatorId: 'c1',
-              creatorName: 'Creator 1',
-              individualDeadline: DateTime.now(),
               agreedPayout: 30000,
-              pipelineStatus: PipelineStatus.draftRequested,
-              isPaid: false,
               advancePaid: 15000,
-              deliverables: [],
             ),
           ],
         ),
@@ -204,32 +134,21 @@ void main() {
 
   group('RevenueEngine — Logistics & Barter GMV', () {
     test('Calculates distributed vs retained Barter GMV accurately', () {
-      final project = Project(
+      final project = MockFactory.dummyProject(
         id: 'p1',
-        clientId: 'c1',
-        projectName: 'Barter Proj',
-        leadName: '',
         dealType: DealType.barter,
-        status: ProjectStatus.active,
-        deadline: DateTime.now(),
-        billingModel: BillingModel.oneOff,
-        durationMonths: 1,
         baseBudget: 0,
         gmvBudget: 25000,
         isGstExclusive: false,
         advanceReceived: 0,
-        createdAt: DateTime.now(),
       );
 
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
-          title: 'Barter Camp',
-          cycleEndDate: DateTime.now(),
-          expenses: 0,
           inventoryPool: [
-            const CampaignInventory(
+            MockFactory.dummyInventory(
               id: 'inv1',
               itemName: 'Face Cream',
               totalQuantity: 10,
@@ -237,16 +156,12 @@ void main() {
             ),
           ],
           assignedCreators: [
-            AssignedCreator(
+            MockFactory.dummyAssignedCreator(
               creatorId: 'cr1',
-              creatorName: 'Creator 1',
-              individualDeadline: DateTime.now(),
               agreedPayout: 0,
-              pipelineStatus: PipelineStatus.draftRequested,
               isPaid: true,
-              deliverables: [],
-              allocatedItems: const [
-                AllocatedItem(
+              allocatedItems: [
+                MockFactory.dummyAllocatedItem(
                   inventoryId: 'inv1',
                   itemName: 'Face Cream',
                   quantity: 4, // 4 * 2500 = 10000
@@ -271,78 +186,39 @@ void main() {
   group('RevenueEngine — Master Ledger Aggregations', () {
     test('Calculates receivables, payables, margins and pending lists', () {
       final projects = [
-        Project(
+        MockFactory.dummyProject(
           id: 'p1',
-          clientId: 'cl1',
-          projectName: 'Active Brand A',
-          leadName: '',
-          dealType: DealType.cash,
-          status: ProjectStatus.active,
-          deadline: DateTime.now(),
-          billingModel: BillingModel.oneOff,
-          durationMonths: 1,
           baseBudget: 50000,
           isGstExclusive: false,
           advanceReceived: 20000, // Due: 30000
-          createdAt: DateTime.now(),
         ),
-        Project(
+        MockFactory.dummyProject(
           id: 'p2',
-          clientId: 'cl2',
-          projectName: 'Dropped Deal',
-          leadName: '',
-          dealType: DealType.cash,
           status: ProjectStatus.dropped, // Should be ignored
-          deadline: DateTime.now(),
-          billingModel: BillingModel.oneOff,
-          durationMonths: 1,
           baseBudget: 100000,
           isGstExclusive: false,
           advanceReceived: 0,
-          createdAt: DateTime.now(),
         ),
       ];
 
       final campaigns = [
-        Campaign(
+        MockFactory.dummyCampaign(
           id: 'camp1',
           projectId: 'p1',
-          title: 'Brand A Campaign',
-          cycleEndDate: DateTime.now(),
           expenses: 5000,
           assignedCreators: [
-            AssignedCreator(
+            MockFactory.dummyAssignedCreator(
               creatorId: 'cr1',
-              creatorName: 'Creator 1',
-              individualDeadline: DateTime.now(),
               agreedPayout: 15000,
               advancePaid: 5000,
               pipelineStatus: PipelineStatus.postedLive,
               isPaid: false, // Urgent payable: 10000
-              deliverables: [],
             ),
           ],
         ),
       ];
 
-      final creators = [
-        const Creator(
-          id: 'cr1',
-          fullName: 'Creator One',
-          handle: 'cr1_official',
-          phoneNumber: '9876543210',
-          status: CreatorStatus.active,
-          type: CreatorType.influencer,
-          primaryCategory: PrimaryCategory.clothing,
-          secondaryNiche: 'OOTD',
-          baseRate: 15000,
-          followerCount: 50000,
-          upiId: 'cr1@upi',
-          location: 'Delhi',
-          notes: '',
-          rating: 4.8,
-        ),
-      ];
+      final creators = [MockFactory.dummyCreator(id: 'cr1', baseRate: 15000)];
 
       final ledger = RevenueEngine.calculateLedger(
         projects: projects,
@@ -387,10 +263,7 @@ void main() {
         ],
       );
 
-      // Total campaign costs = 10,000 (expenses) + 40,000 (creator) = 50,000
       expect(RevenueEngine.totalCampaignCosts([campaign]), equals(50000.0));
-
-      // Operating margin MUST be based on net revenue (100,000), NOT effectiveBudget (118,000)
       expect(
         RevenueEngine.operatingMargin(project, [campaign]),
         equals(50000.0),

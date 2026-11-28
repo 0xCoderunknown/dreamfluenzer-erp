@@ -1,5 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -228,7 +230,7 @@ class AssigncreatorDialogState extends State<AssigncreatorDialog> {
               (task) => Padding(
                 padding: const EdgeInsets.only(top: 4, left: 20),
                 child: Text(
-                  '• ${task['campaign']} (${DateFormat('dd MMM').format(task['deadline'])}) - ${task['status']}',
+                  '• ${task['campaign']} (${AppFormatters.shortDate.format(task['deadline'])}) - ${task['status']}',
                   style: const TextStyle(fontSize: 11, color: Colors.black87),
                 ),
               ),

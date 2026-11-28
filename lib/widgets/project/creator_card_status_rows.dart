@@ -1,5 +1,6 @@
-﻿import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../utils/formatters.dart';
 
 import '../../domain/app_enums.dart';
 
@@ -128,7 +129,7 @@ class CreatorCardStatusRows extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(DateFormat('dd MMM yyyy').format(deadline)),
+                      Text(AppFormatters.mediumDate.format(deadline)),
                       const Icon(Icons.calendar_today, size: 16),
                     ],
                   ),
