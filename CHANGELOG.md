@@ -7,6 +7,24 @@ All notable changes to **DreamFluenzer ERP** are documented here in reverse chro
 
 ---
 
+## [0.8.3] - 06-12-2026
+
+### Added
+- **1-Tap WhatsApp Dispatch**: Added synchronous WhatsApp brief and payout confirmation deep links on creator assignment cards with unit test coverage.
+
+### Changed
+- **Responsive Mobile & Laptop UI**: Added a `< 900px` navigation drawer, `AppBar`, and `SafeArea` in `ShellScreen`, and clamped dialog heights for 720p/768p laptops.
+- **Reliability & Hosting Readiness**: Scoped active project boot streams with on-demand archive loading, chunked cascading `WriteBatch` deletions (`<= 450` ops), added `viewport-fit=cover` and `firebase.json` cache-busting headers, and made malformed `config.json` fail loudly.
+- **Docs & Backlog Cleanup**: Trimmed `docs/MASTER_BACKLOG.md` to scope and anti-goals.
+
+### Removed
+- **Dead Navigation**: Removed the disabled "Coming Soon" Analytics sidebar item.
+
+### Fixed
+- **iOS Safari External Links**: Removed `await canLaunchUrl` before `launchUrl` in creator profiles so external links aren't blocked by Mobile Safari's popup blocker.
+
+---
+
 ## [0.8.2] - 28-11-2026
 
 ### Added

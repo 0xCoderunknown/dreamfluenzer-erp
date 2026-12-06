@@ -23,7 +23,10 @@ class DreamAuditLogDialog extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
+        constraints: BoxConstraints(
+          maxWidth: 600,
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.9).clamp(0, 700),
+        ),
         child: Column(
           children: [
             Container(

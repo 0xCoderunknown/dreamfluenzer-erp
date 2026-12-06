@@ -16,12 +16,16 @@ class ProjectProvider extends ChangeNotifier {
   final FirestoreService _service = FirestoreService();
 
   List<Project> _projects = [];
+  List<Project> _archivedProjects = [];
+  bool _archivedLoaded = false;
   StreamSubscription? _projectSub;
 
   bool _isLoading = true;
   String? _error;
 
   List<Project> get projects => List.unmodifiable(_projects);
+  List<Project> get archivedProjects => List.unmodifiable(_archivedProjects);
+  bool get archivedLoaded => _archivedLoaded;
 
   bool get isLoading => _isLoading;
 
@@ -35,6 +39,10 @@ class ProjectProvider extends ChangeNotifier {
     _projectSub = _service
         .streamCollection(
           path: CloudPaths.projects,
+          queryBuilder: (q) => q.where(
+            CloudFields.status,
+            isEqualTo: ProjectStatus.active.value,
+          ),
           builder: (doc) => Project.fromFirestore(doc),
         )
         .listen((list) {
@@ -42,6 +50,30 @@ class ProjectProvider extends ChangeNotifier {
           _isLoading = false;
           notifyListeners();
         }, onError: (err) => _handleError("Project Stream", err));
+  }
+
+  /// Loads completed/dropped/archived projects on-demand when viewing Archive.
+  Future<void> loadArchivedProjects({bool force = false}) async {
+    if (_archivedLoaded && !force) return;
+    try {
+      final list = await _service.getCollection(
+        path: CloudPaths.projects,
+        queryBuilder: (q) => q.where(
+          CloudFields.status,
+          whereIn: [
+            ProjectStatus.completed.value,
+            ProjectStatus.dropped.value,
+            ProjectStatus.archived.value,
+          ],
+        ),
+        builder: (doc) => Project.fromFirestore(doc),
+      );
+      _archivedProjects = list;
+      _archivedLoaded = true;
+      notifyListeners();
+    } catch (e) {
+      _handleError("Load Archived Projects", e);
+    }
   }
 
   @override
@@ -70,31 +102,35 @@ class ProjectProvider extends ChangeNotifier {
 
   Future<void> deleteProject(String projectId) async {
     try {
-      final batch = _service.batch;
       final projectRef = _service.getDocumentReference(
         '${CloudPaths.projects}/$projectId',
       );
+      final refsToDelete = <dynamic>[];
 
-      // Sweep and stage deletions for nested subcollections since Firestore
-      // does not delete subcollections automatically when deleting a parent document.
-      final collectionsToSweep = [CloudPaths.campaigns, CloudPaths.history];
-
-      for (var collectionPath in collectionsToSweep) {
+      // Sweep nested subcollections since Firestore does not cascade-delete.
+      for (final collectionPath in [CloudPaths.campaigns, CloudPaths.history]) {
         final documents = await _service.getCollection(
           path: '${CloudPaths.projects}/$projectId/$collectionPath',
           builder: (doc) => _service.getDocumentReference(
             '${CloudPaths.projects}/$projectId/$collectionPath/${doc.id}',
           ),
         );
-
-        for (var ref in documents) {
-          batch.delete(ref);
-        }
+        refsToDelete.addAll(documents);
       }
+      refsToDelete.add(projectRef);
 
-      // Stage the deletion of the project itself and commit atomically.
-      batch.delete(projectRef);
-      await batch.commit();
+      // Commit in <= 450-op chunks to stay safely below Firestore's 500-op limit.
+      const chunkSize = 450;
+      for (var i = 0; i < refsToDelete.length; i += chunkSize) {
+        final chunkBatch = _service.batch;
+        final end = (i + chunkSize < refsToDelete.length)
+            ? i + chunkSize
+            : refsToDelete.length;
+        for (var j = i; j < end; j++) {
+          chunkBatch.delete(refsToDelete[j]);
+        }
+        await chunkBatch.commit();
+      }
     } catch (e) {
       _handleError("Delete Project Failed", e);
       rethrow;

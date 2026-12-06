@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/app_enums.dart';
@@ -23,7 +23,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     // ─── 1. CORE ROSTER RESOLUTIONS ───
-    final projects = context.watch<ProjectProvider>().projects;
+    final projectProv = context.watch<ProjectProvider>();
+    final projects = _showArchive
+        ? projectProv.archivedProjects
+        : projectProv.projects;
     final clients = context.watch<ClientProvider>().clients;
 
     // Optimized flat look-up index map skips dirty O(N^2) processing nested inside lists
@@ -101,7 +104,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           _ToggleChip(
             label: 'Archived',
             selected: _showArchive,
-            onTap: () => setState(() => _showArchive = true),
+            onTap: () {
+              setState(() => _showArchive = true);
+              context.read<ProjectProvider>().loadArchivedProjects();
+            },
           ),
         ],
       ),

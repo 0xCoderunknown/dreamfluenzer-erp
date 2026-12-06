@@ -80,7 +80,10 @@ class CreatorProfileDialog extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 950, maxHeight: 850),
+        constraints: BoxConstraints(
+          maxWidth: 950,
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.9).clamp(0, 850),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Column(
@@ -293,13 +296,11 @@ class CreatorProfileDialog extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               InkWell(
-                onTap: () async {
+                onTap: () {
                   final url = Uri.parse(
                     'https://instagram.com/${creator.handle}',
                   );
-                  if (await canLaunchUrl(url)) {
-                    await launchUrl(url, mode: LaunchMode.externalApplication);
-                  }
+                  launchUrl(url, mode: LaunchMode.externalApplication);
                 },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

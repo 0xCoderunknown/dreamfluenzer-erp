@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -232,7 +232,10 @@ class _ProjectCreationWizardState extends State<ProjectCreationWizard> {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 700, maxHeight: 850),
+        constraints: BoxConstraints(
+          maxWidth: 700,
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.9).clamp(0, 850),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

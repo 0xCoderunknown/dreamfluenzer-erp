@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
@@ -79,7 +79,10 @@ class AddEditCreatorDialogState extends State<AddEditCreatorDialog> {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 850),
+        constraints: BoxConstraints(
+          maxWidth: 600,
+          maxHeight: (MediaQuery.sizeOf(context).height * 0.9).clamp(0, 850),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           key: const ValueKey('AddEditCreatorFormWrapper'),

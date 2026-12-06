@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -14,14 +14,32 @@ class ShellScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 900;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
-      body: Row(
-        children: [
-          const _SideNav(),
-          Container(width: 1, color: Colors.grey.shade200),
-          Expanded(child: child),
-        ],
+      appBar: isDesktop
+          ? null
+          : AppBar(
+              backgroundColor: Colors.white,
+              foregroundColor: AppTheme.primaryDark,
+              elevation: 0,
+              title: const Text(
+                'DreamFluenzer ERP',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+      drawer: isDesktop ? null : const Drawer(child: _SideNav()),
+      body: SafeArea(
+        child: isDesktop
+            ? Row(
+                children: [
+                  const _SideNav(),
+                  Container(width: 1, color: Colors.grey.shade200),
+                  Expanded(child: child),
+                ],
+              )
+            : child,
       ),
     );
   }
@@ -95,17 +113,6 @@ class _SideNav extends StatelessWidget {
             label: 'Ledger',
             route: '/ledger',
             isActive: location.startsWith('/ledger'),
-          ),
-
-          const SizedBox(height: 8),
-          _sectionLabel('COMING SOON', color: Colors.grey.shade300),
-          const NavItem(
-            icon: Icons.bar_chart_rounded,
-            activeIcon: Icons.bar_chart_rounded,
-            label: 'Analytics',
-            route: '/analytics',
-            isActive: false,
-            disabled: true,
           ),
 
           const Spacer(),

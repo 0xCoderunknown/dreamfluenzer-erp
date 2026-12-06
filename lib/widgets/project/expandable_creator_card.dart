@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/app_enums.dart';
 import '../../domain/froyo_rules.dart';
@@ -6,6 +6,7 @@ import '../../models/campaign_model.dart';
 import '../../models/project_model.dart';
 import '../../providers/campaign_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/whatsapp_helper.dart';
 import '../common/ui_kit.dart';
 import 'creator_card_status_rows.dart';
 import 'creator_item_allocation_dialog.dart';
@@ -229,6 +230,27 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
               ),
             ],
           ),
+        ),
+        IconButton(
+          tooltip: widget.creator.isPaid || widget.creator.advancePaid > 0
+              ? 'Send WhatsApp Payout Confirmation'
+              : 'Send WhatsApp Brief',
+          icon: const Icon(Icons.chat_outlined, size: 18),
+          color: AppTheme.success,
+          onPressed: () {
+            final uri =
+                (widget.creator.isPaid || widget.creator.advancePaid > 0)
+                ? WhatsAppHelper.buildPayoutUri(
+                    project: widget.project,
+                    creator: widget.creator,
+                  )
+                : WhatsAppHelper.buildCreatorBriefUri(
+                    project: widget.project,
+                    campaign: widget.campaign,
+                    creator: widget.creator,
+                  );
+            WhatsAppHelper.launch(uri);
+          },
         ),
         DreamStatusChip(label: widget.creator.pipelineStatus.value),
       ],

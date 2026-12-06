@@ -46,6 +46,10 @@ class AppConfig {
       debugPrint(
         '[AppConfig] Loaded real private config from assets/config/config.json',
       );
+    } on FormatException catch (e) {
+      throw StateError(
+        '[AppConfig] Malformed JSON in assets/config/config.json: $e',
+      );
     } catch (_) {
       // 2. Fall back to public demo config for open-source contributors
       try {
