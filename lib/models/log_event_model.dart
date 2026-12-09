@@ -49,7 +49,8 @@ class LogEvent {
   );
 
   factory LogEvent.fromFirestore(DocumentSnapshot doc) {
-    return LogEvent.fromMap(doc.data() as Map<String, dynamic>, id: doc.id);
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    return LogEvent.fromMap(data, id: doc.id);
   }
 
   // ─── IMMUTABILITY: The update engine ───

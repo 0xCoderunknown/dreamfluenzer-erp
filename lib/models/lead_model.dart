@@ -17,7 +17,7 @@ class Lead {
   final String customObjective;
   final String locationCity;
 
-  const Lead({
+  Lead({
     required this.id,
     required this.businessName,
     required this.contactPerson,
@@ -27,8 +27,8 @@ class Lead {
     required this.primaryCategory,
     required this.notes,
     this.customObjective = '',
-    this.locationCity = AgencyConfig.defaultCity,
-  });
+    String? locationCity,
+  }) : locationCity = locationCity ?? AgencyConfig.defaultCity;
 
   Map<String, dynamic> toMap() => {
     'id': id,
@@ -51,7 +51,7 @@ class Lead {
     estimatedBudget: (m['estimated_budget'] as num?)?.toDouble() ?? 0.0,
     status: LeadStatus.fromString(m['status'] as String? ?? 'Identified'),
     primaryCategory: PrimaryCategory.fromString(
-      m['primary_category'] as String? ?? 'Apparel / Clothing',
+      m['primary_category'] as String? ?? PrimaryCategory.generalUgc.value,
     ),
     notes: m['notes'] as String? ?? '',
     customObjective: m['custom_objective'] as String? ?? '',

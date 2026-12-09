@@ -4,6 +4,8 @@ import '../models/creator_model.dart';
 import '../models/proposal_model.dart';
 
 class ProposalCompilerEngine {
+  ProposalCompilerEngine._();
+
   /// Transforms raw form values into a database-ready [Proposal] state.
   static Proposal compile({
     required String proposalId,

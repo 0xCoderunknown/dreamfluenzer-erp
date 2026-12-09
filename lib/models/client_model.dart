@@ -42,8 +42,8 @@ class Client {
     'notes': notes,
   };
 
-  factory Client.fromMap(Map<String, dynamic> m) => Client(
-    id: m['id'] as String? ?? '',
+  factory Client.fromMap(Map<String, dynamic> m, {String? id}) => Client(
+    id: id ?? m['id'] as String? ?? '',
     businessName: m['business_name'] as String? ?? '',
     industryType: m['industry_type'] as String? ?? '',
     contactName: m['contact_name'] as String? ?? '',
@@ -51,13 +51,13 @@ class Client {
     email: m['email'] as String? ?? '',
     instaHandle: m['insta_handle'] as String? ?? '',
     location: m['location'] as String? ?? '',
-    tier: ClientTier.fromString(m['tier'] as String? ?? 'Tier 1'),
+    tier: ClientTier.fromString(m['tier'] as String? ?? ClientTier.tier3.value),
     notes: m['notes'] as String? ?? '',
   );
 
   factory Client.fromFirestore(DocumentSnapshot doc) {
     final m = doc.data() as Map<String, dynamic>? ?? {};
-    return Client.fromMap({'id': doc.id, ...m}); // Reuses the fromMap logic
+    return Client.fromMap(m, id: doc.id);
   }
 
   // ─── IMMUTABILITY: The update engine ───

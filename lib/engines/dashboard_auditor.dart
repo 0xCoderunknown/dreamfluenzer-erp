@@ -1,4 +1,5 @@
 import '../domain/app_enums.dart';
+import '../engines/revenue_engine.dart';
 import '../models/campaign_model.dart';
 import '../models/creator_model.dart';
 import '../models/project_model.dart';
@@ -91,11 +92,11 @@ class DashboardAuditor {
       }
 
       if (p.dealType != DealType.prGift) {
-        final due = p.effectiveBudget - p.advanceReceived;
-        if (due > 0) clientDues += due;
+        final invoice = RevenueEngine.calculateInvoice(p);
+        if (!invoice.isPaid) clientDues += invoice.balanceDue;
       }
 
-      if (p.status == ProjectStatus.active && p.deadline.isBefore(today)) {
+      if (p.isOverdue) {
         finActions.add(
           DashboardAction(
             kind: DashboardActionKind.overdueProject,
@@ -135,7 +136,11 @@ class DashboardAuditor {
 
         // ─── TRIAGE 1: FINANCE ───
         if (!ac.isPaid && ac.agreedPayout > 0) {
-          creatorDues += ac.agreedPayout;
+          final netPending = (ac.agreedPayout - ac.advancePaid).clamp(
+            0.0,
+            double.infinity,
+          );
+          creatorDues += netPending;
           if (ac.pipelineStatus == PipelineStatus.postedLive ||
               parent.status == ProjectStatus.completed) {
             finActions.add(
@@ -147,7 +152,7 @@ class DashboardAuditor {
                     ? 'Disburse Trainee Stipend: $creatorName'
                     : 'Pay creator: $creatorName',
                 subtitle:
-                    '${AppFormatters.inr(ac.agreedPayout - ac.advancePaid)} pending for ${camp.title}',
+                    '${AppFormatters.inr(netPending)} pending for ${camp.title}',
                 targetRoute: '/projects/${parent.id}',
               ),
             );
@@ -187,7 +192,7 @@ class DashboardAuditor {
         // ─── TRIAGE 3: LOGISTICS ───
         for (final item in ac.allocatedItems) {
           final logUniqueKey =
-              '${ac.creatorId}_${item.inventoryId}_${item.status.name}';
+              '${camp.id}_${ac.creatorId}_${item.inventoryId}_${item.status.name}';
           if (!loggedLogisticsKeys.add(logUniqueKey)) continue;
 
           if (item.status == AllocationStatus.pending) {

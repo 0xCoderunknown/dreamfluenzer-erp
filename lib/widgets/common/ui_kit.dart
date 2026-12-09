@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 
@@ -38,113 +38,7 @@ class DreamStatusChip extends StatelessWidget {
 }
 
 // ===========================================================================
-// 2. UNIFIED HORIZONTAL METADATA GRID (The 1x4 Real Estate Solver)
-// ===========================================================================
-class DreamMetadataGrid extends StatelessWidget {
-  final List<DreamGridMetaTile> children;
-
-  const DreamMetadataGrid({super.key, required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final bool useHorizontalRow = constraints.maxWidth > 800;
-
-          if (useHorizontalRow) {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: children.map((tile) => Expanded(child: tile)).toList(),
-            );
-          } else {
-            return Column(
-              children: children
-                  .map(
-                    (tile) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: tile,
-                    ),
-                  )
-                  .toList(),
-            );
-          }
-        },
-      ),
-    );
-  }
-}
-
-class DreamGridMetaTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const DreamGridMetaTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Icon(icon, size: 18, color: AppTheme.primaryPurple),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF9CA3AF),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryDark,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ===========================================================================
-// 3. UNIFIED METADATA SECTION BOX
+// 2. UNIFIED METADATA SECTION BOX
 // ===========================================================================
 class DreamSectionBox extends StatelessWidget {
   final String title;

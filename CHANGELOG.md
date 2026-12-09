@@ -7,6 +7,23 @@ All notable changes to **DreamFluenzer ERP** are documented here in reverse chro
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Provider & Audit Reliability**: Routed campaign transactions through `FirestoreService`, required `campaigns` on `completeProject` with archive cache invalidation, used Firestore auto-IDs in `AuditLoggerService` and `CreatorProvider`, and standardized `CloudFields` / `LogType.creator` / `PitchAddOn.creator_id` serialization.
+- **Responsive & Config Consistency**: Made `AgencyConfig.defaultCity` dynamically configurable, replaced hardcoded mobile `AppBar` title with `AgencyConfig.portalTitle`, removed nested `LeadsScreen` `AppBar`, and added `< 900px` stacking layouts on `FinancialLedgerScreen` and `ProjectDetailsScreen`.
+- **Router & Error Safety**: Added GoRouter `errorBuilder` fallback, guarded `/proposal_engine` `state.extra` parsing, surfaced malformed `config.json` structure errors, and wrapped `WhatsAppHelper.launch` and `ProposalEngineScreen` saves in `try/catch/finally`.
+
+### Removed
+- **Dead Code Cleanup**: Removed unused `DreamMetadataGrid` and `DreamGridMetaTile` widgets, unused PDF builder parameters, and redundant screen boilerplate.
+
+### Fixed
+- **Financial & Engine Accuracy**: Subtracted `advancePaid` from `RevenueEngine` and `DashboardAuditor` pending creator payout totals, excluded `dropped` creators from `totalCampaignCosts` and `getLifetimeValueForCreator`, and guarded `FroyoRules.validateAdvancePayment` against negative advances.
+- **Data Loss & Memory Leaks**: Awaited `ExpandableCreatorCard` saves with error feedback, persisted `isLogisticsMode` status updates, allowed `ProjectDetailsScreen` to resolve archived projects, cleared stale `Proposal.copyWith` cached totals, cancelled `AppAuthProvider` auth stream subscription, and disposed dialog `TextEditingController`s.
+- **PDF, Validation & Form Bugs**: Fixed guideline text truncation and unsupported `↳` glyph in PDF builders, fixed `Validators.validateInstagramHandle` `@` stripping, and resolved `leadName` when onboarding existing clients in `ProjectCreationWizard`.
+
+---
+
 ## [0.8.3] - 06-12-2026
 
 ### Added

@@ -264,7 +264,7 @@ pw.Widget buildInvoiceLineItemsTable({
                   children: [
                     pw.SizedBox(width: _Dt.sp3),
                     pw.Text(
-                      '↳ ${item.description}',
+                      '- ${item.description}',
                       style: pw.TextStyle(
                         font: fonts.regular,
                         fontSize: _Dt.tsCaption,

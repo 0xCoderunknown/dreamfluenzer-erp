@@ -48,6 +48,7 @@ class ProjectProvider extends ChangeNotifier {
         .listen((list) {
           _projects = list;
           _isLoading = false;
+          _error = null;
           notifyListeners();
         }, onError: (err) => _handleError("Project Stream", err));
   }
@@ -70,6 +71,7 @@ class ProjectProvider extends ChangeNotifier {
       );
       _archivedProjects = list;
       _archivedLoaded = true;
+      _error = null;
       notifyListeners();
     } catch (e) {
       _handleError("Load Archived Projects", e);
@@ -87,18 +89,33 @@ class ProjectProvider extends ChangeNotifier {
   // ===========================================================================
 
   Project? projectById(String id) {
-    return _projects.where((c) => c.id == id).firstOrNull;
+    return _projects.where((c) => c.id == id).firstOrNull ??
+        _archivedProjects.where((c) => c.id == id).firstOrNull;
   }
 
-  Future<void> addProject(Project p) async => await _service.setData(
-    path: '${CloudPaths.projects}/${p.id}',
-    data: p.toMap(),
-  );
+  Future<void> addProject(Project p) async {
+    try {
+      await _service.setData(
+        path: '${CloudPaths.projects}/${p.id}',
+        data: p.toMap(),
+      );
+    } catch (e) {
+      _handleError("Add Project", e);
+      rethrow;
+    }
+  }
 
-  Future<void> updateProject(Project u) async => await _service.updateData(
-    path: '${CloudPaths.projects}/${u.id}',
-    data: u.toMap(),
-  );
+  Future<void> updateProject(Project u) async {
+    try {
+      await _service.updateData(
+        path: '${CloudPaths.projects}/${u.id}',
+        data: u.toMap(),
+      );
+    } catch (e) {
+      _handleError("Update Project", e);
+      rethrow;
+    }
+  }
 
   Future<void> deleteProject(String projectId) async {
     try {
@@ -131,6 +148,7 @@ class ProjectProvider extends ChangeNotifier {
         }
         await chunkBatch.commit();
       }
+      _archivedLoaded = false;
     } catch (e) {
       _handleError("Delete Project Failed", e);
       rethrow;
@@ -253,17 +271,15 @@ class ProjectProvider extends ChangeNotifier {
 
   Future<void> completeProject(
     String projectId, {
-    List<Campaign>? campaigns,
+    required List<Campaign> campaigns,
   }) async {
     try {
       final p = projectById(projectId);
       if (p == null) return;
 
-      if (campaigns != null) {
-        final audit = FroyoRules.canArchiveProject(p, campaigns);
-        if (!audit.isValid) {
-          throw Exception(audit.message);
-        }
+      final audit = FroyoRules.canArchiveProject(p, campaigns);
+      if (!audit.isValid) {
+        throw Exception(audit.message);
       }
 
       final completedProject = p.copyWith(status: ProjectStatus.completed);
@@ -285,6 +301,7 @@ class ProjectProvider extends ChangeNotifier {
       );
 
       await batch.commit();
+      _archivedLoaded = false;
     } catch (e) {
       _handleError("Complete Project Failed", e);
       rethrow;

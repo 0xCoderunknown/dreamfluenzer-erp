@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/firestore_constants.dart';
@@ -92,22 +91,32 @@ class CampaignProvider extends ChangeNotifier {
       _campaignsByProject[projectId] ?? const [];
 
   Future<void> addCampaign(Campaign c) async {
-    final finalCampaign = c.id.isEmpty
-        ? c.copyWith(id: _service.generateId(CloudPaths.campaigns))
-        : c;
-    await _service.setData(
-      path:
-          '${CloudPaths.projects}/${finalCampaign.projectId}/${CloudPaths.campaigns}/${finalCampaign.id}',
-      data: finalCampaign.toMap(),
-    );
+    try {
+      final finalCampaign = c.id.isEmpty
+          ? c.copyWith(id: _service.generateId(CloudPaths.campaigns))
+          : c;
+      await _service.setData(
+        path:
+            '${CloudPaths.projects}/${finalCampaign.projectId}/${CloudPaths.campaigns}/${finalCampaign.id}',
+        data: finalCampaign.toMap(),
+      );
+    } catch (e) {
+      _handleError("Add Campaign", e);
+      rethrow;
+    }
   }
 
   Future<void> updateCampaign(Campaign u) async {
-    await _service.updateData(
-      path:
-          '${CloudPaths.projects}/${u.projectId}/${CloudPaths.campaigns}/${u.id}',
-      data: u.toMap(),
-    );
+    try {
+      await _service.updateData(
+        path:
+            '${CloudPaths.projects}/${u.projectId}/${CloudPaths.campaigns}/${u.id}',
+        data: u.toMap(),
+      );
+    } catch (e) {
+      _handleError("Update Campaign", e);
+      rethrow;
+    }
   }
 
   Future<void> updateCampaignTitle(
@@ -115,7 +124,10 @@ class CampaignProvider extends ChangeNotifier {
     String campaignId,
     String newTitle,
   ) async {
-    final campaign = _campaigns.firstWhere((c) => c.id == campaignId);
+    final campaign = _campaigns
+        .where((c) => c.id == campaignId && c.projectId == projectId)
+        .firstOrNull;
+    if (campaign == null) return;
     await updateCampaign(campaign.copyWith(title: newTitle));
   }
 
@@ -139,18 +151,23 @@ class CampaignProvider extends ChangeNotifier {
     required String campaignId,
     required AssignedCreator creator,
   }) async {
-    final docRef = FirebaseFirestore.instance.doc(
+    final docRef = _service.getDocumentReference(
       '${CloudPaths.projects}/$projectId/${CloudPaths.campaigns}/$campaignId',
     );
 
     // Use an atomic transaction to read the existing list of creators and modify it,
     // avoiding overwrite race conditions if multiple admins are modifying assignments simultaneously.
-    await FirebaseFirestore.instance
+    await _service
         .runTransaction((transaction) async {
           final snapshot = await transaction.get(docRef);
           if (!snapshot.exists) throw Exception("Campaign not found");
 
           final currentCampaign = Campaign.fromFirestore(snapshot);
+          if (currentCampaign.assignedCreators.any(
+            (ac) => ac.creatorId == creator.creatorId,
+          )) {
+            throw Exception("Creator is already assigned to this campaign");
+          }
           final updatedList = [
             ...currentCampaign.assignedCreators,
             creator,
@@ -181,11 +198,11 @@ class CampaignProvider extends ChangeNotifier {
     required String campaignId,
     required AssignedCreator updatedCreator,
   }) async {
-    final docRef = FirebaseFirestore.instance.doc(
+    final docRef = _service.getDocumentReference(
       '${CloudPaths.projects}/$projectId/${CloudPaths.campaigns}/$campaignId',
     );
 
-    await FirebaseFirestore.instance
+    await _service
         .runTransaction((transaction) async {
           final snapshot = await transaction.get(docRef);
           if (!snapshot.exists) throw Exception("Campaign not found");
@@ -234,11 +251,11 @@ class CampaignProvider extends ChangeNotifier {
     required String campaignId,
     required String creatorId,
   }) async {
-    final docRef = FirebaseFirestore.instance.doc(
+    final docRef = _service.getDocumentReference(
       '${CloudPaths.projects}/$projectId/${CloudPaths.campaigns}/$campaignId',
     );
 
-    await FirebaseFirestore.instance
+    await _service
         .runTransaction((transaction) async {
           final snapshot = await transaction.get(docRef);
           if (!snapshot.exists) throw Exception("Campaign not found");

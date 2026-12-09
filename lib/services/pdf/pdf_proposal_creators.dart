@@ -146,7 +146,6 @@ pw.Widget buildSectionLabel(
 /// Creator card block inside Section 01
 pw.Widget buildCreatorCard({
   required CreatorCardData data,
-  required int index,
   required PdfFontSet fonts,
 }) {
   final type = data.original.type;

@@ -38,11 +38,6 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final project = context.select<ProjectProvider, Project?>(
       (p) => p.projectById(widget.projectId),
@@ -114,9 +109,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     ProjectProvider prov,
     List<Campaign> campaigns,
   ) {
-    final bool isOverdue =
-        project.deadline.isBefore(DateTime.now()) &&
-        project.status == ProjectStatus.active;
+    final bool isOverdue = project.isOverdue;
 
     return Row(
       children: [
@@ -197,10 +190,9 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          DreamLedgerCard(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final billingCard = DreamLedgerCard(
             title: 'Client Billing',
             row1Label: 'Effective Budget',
             row1Value: '₹${fmt.format(project.effectiveBudget)}',
@@ -209,9 +201,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             totalLabel: 'Outstanding Balance',
             totalValue: '₹${fmt.format(project.balanceDue)}',
             themeColor: Colors.green,
-          ),
-          Container(width: 1, height: 64, color: Colors.grey.shade200),
-          DreamLedgerCard(
+          );
+          final payoutsCard = DreamLedgerCard(
             title: 'Creator Payouts',
             row1Label: 'Total Agreed',
             row1Value: '₹${fmt.format(stats.totalPayouts)}',
@@ -220,9 +211,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             totalLabel: 'Balance Owed',
             totalValue: '₹${fmt.format(stats.pendingPayouts)}',
             themeColor: Colors.orange,
-          ),
-          Container(width: 1, height: 64, color: Colors.grey.shade200),
-          DreamLedgerCard(
+          );
+          final logisticsCard = DreamLedgerCard(
             title: 'Product Inventory',
             row1Label: 'Product Budget',
             row1Value: '₹${fmt.format(logistics.totalGmvBudget)}',
@@ -231,8 +221,32 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             totalLabel: 'In Stock',
             totalValue: '₹${fmt.format(logistics.retainedGmv)}',
             themeColor: Colors.purple,
-          ),
-        ],
+          );
+
+          if (constraints.maxWidth >= 850) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                billingCard,
+                Container(width: 1, height: 64, color: Colors.grey.shade200),
+                payoutsCard,
+                Container(width: 1, height: 64, color: Colors.grey.shade200),
+                logisticsCard,
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              billingCard,
+              Divider(height: 24, color: Colors.grey.shade200),
+              payoutsCard,
+              Divider(height: 24, color: Colors.grey.shade200),
+              logisticsCard,
+            ],
+          );
+        },
       ),
     );
   }

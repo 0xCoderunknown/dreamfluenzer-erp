@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/campaign_model.dart';
@@ -40,7 +41,11 @@ class WhatsAppHelper {
   }
 
   /// Launches synchronously on tap (no `await canLaunchUrl`) to avoid iOS Safari popup blocks.
-  static void launch(Uri uri) {
-    launchUrl(uri, mode: LaunchMode.externalApplication);
+  static Future<void> launch(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('[WhatsAppHelper] Failed to launch $uri: $e');
+    }
   }
 }

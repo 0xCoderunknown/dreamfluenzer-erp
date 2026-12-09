@@ -194,7 +194,7 @@ enum ClientTier {
 
 enum LogType {
   project('Project'),
-  creator('creator'),
+  creator('Creator'),
   finance('Finance'),
   logistics('Logistics'),
   lead('Lead'),

@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/app_enums.dart';
 import '../../models/campaign_model.dart';
@@ -113,6 +113,78 @@ class CreatorLogisticsTile extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Renders the allocated inventory list for a creator with optional removal.
+class CreatorAllocatedItemsList extends StatelessWidget {
+  final List<AllocatedItem> allocatedItems;
+  final bool isLocked;
+  final ValueChanged<AllocatedItem> onRemove;
+
+  const CreatorAllocatedItemsList({
+    super.key,
+    required this.allocatedItems,
+    required this.isLocked,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (allocatedItems.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'No items allocated to this creator yet.',
+          style: TextStyle(
+            fontSize: 12,
+            fontStyle: FontStyle.italic,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+    return Column(
+      children: allocatedItems
+          .map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${item.quantity}x ${item.itemName}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Status: ${item.status.value}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.primaryPurple,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (!isLocked)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.red,
+                      ),
+                      padding: const EdgeInsets.only(left: 16),
+                      constraints: const BoxConstraints(),
+                      onPressed: () => onRemove(item),
+                    ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }

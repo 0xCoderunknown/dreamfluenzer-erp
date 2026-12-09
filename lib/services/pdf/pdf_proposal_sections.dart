@@ -5,7 +5,6 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../config/agency_config.dart';
 import '../../config/proposal_templates.dart';
 import '../../domain/app_enums.dart';
-import '../../models/lead_model.dart';
 import '../../models/proposal_model.dart';
 import 'pdf_proposal_creators.dart';
 import 'pdf_theme.dart';
@@ -28,7 +27,6 @@ class KpiData {
 /// Metrics and deliverables aggregate dashboard (Section 02)
 pw.Widget buildMetricsDashboard({
   required PdfFontSet fonts,
-  required Lead lead,
   required Proposal proposal,
   required List<CreatorCardData> cardDataList,
 }) {
@@ -250,8 +248,6 @@ pw.Widget buildSummaryRow({
 /// Mandatory campaign guidelines panel (Section 04)
 pw.Widget buildGuidelinesPanel({
   required PdfFontSet fonts,
-  required List<CreatorCardData> cardDataList,
-  required Lead lead,
   required Proposal proposal,
 }) {
   final items = ProposalTextBlueprintManager.getMandatoryGuidelines(
@@ -267,9 +263,13 @@ pw.Widget buildGuidelinesPanel({
     child: pw.Column(
       children: items.asMap().entries.map((entry) {
         final isLast = entry.key == items.length - 1;
-        final parts = entry.value.split(': ');
-        final String title = parts.isNotEmpty ? parts[0] : '';
-        final String body = parts.length > 1 ? parts[1] : '';
+        final sepIdx = entry.value.indexOf(': ');
+        final String title = sepIdx >= 0
+            ? entry.value.substring(0, sepIdx)
+            : entry.value;
+        final String body = sepIdx >= 0
+            ? entry.value.substring(sepIdx + 2)
+            : '';
         return pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [

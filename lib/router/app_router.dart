@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/agency_config.dart';
@@ -49,8 +49,31 @@ abstract class AppRouter {
           return '/dashboard';
         }
 
+        if (state.matchedLocation == '/proposal_engine' &&
+            state.extra == null) {
+          return '/leads';
+        }
+
         return null;
       },
+      errorBuilder: (context, state) => Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Page not found',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => context.go('/dashboard'),
+                child: const Text('Go to Dashboard'),
+              ),
+            ],
+          ),
+        ),
+      ),
       routes: [
         GoRoute(
           path: '/login',
@@ -108,21 +131,18 @@ abstract class AppRouter {
             GoRoute(
               path: '/proposal_engine',
               pageBuilder: (context, state) {
-                if (state.extra == null) {
-                  return const NoTransitionPage(child: LeadsScreen());
-                }
-                if (state.extra is Map<String, dynamic>) {
-                  final map = state.extra as Map<String, dynamic>;
+                final extra = state.extra;
+                if (extra is Map<String, dynamic> && extra['lead'] is Lead) {
+                  final proposal = extra['proposal'];
                   return NoTransitionPage(
                     child: ProposalEngineScreen(
-                      lead: map['lead'] as Lead,
-                      existingProposal: map['proposal'] as Proposal?,
+                      lead: extra['lead'] as Lead,
+                      existingProposal: proposal is Proposal ? proposal : null,
                     ),
                   );
-                } else if (state.extra is Lead) {
-                  final lead = state.extra as Lead;
+                } else if (extra is Lead) {
                   return NoTransitionPage(
-                    child: ProposalEngineScreen(lead: lead),
+                    child: ProposalEngineScreen(lead: extra),
                   );
                 }
                 return const NoTransitionPage(child: LeadsScreen());

@@ -35,7 +35,7 @@ class RuleMessages {
 
   /// Shown when the requested advance exceeds the agreed payout for that creator.
   static String advanceExceedsPayout(double agreedPayout) =>
-      'Advance cannot exceed the total agreed payout (₹$agreedPayout).';
+      'Advance cannot exceed the total agreed payout (₹${agreedPayout.toStringAsFixed(0)}).';
 
   /// Shown when the agency doesn't have enough client advance to cover the payment.
   static String insufficientClientFunds(double maxAvailable) =>

@@ -46,10 +46,9 @@ class FinancialLedgerScreen extends StatelessWidget {
             const SizedBox(height: 32),
             _buildSummaryGrid(ledger),
             const SizedBox(height: 32),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSectionColumn(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final invoicesCol = _buildSectionColumn(
                   title: 'Pending Client Invoices',
                   emptyMsg: 'All clients are fully paid up. Great job!',
                   itemCount: ledger.pendingInvoices.length,
@@ -60,9 +59,8 @@ class FinancialLedgerScreen extends StatelessWidget {
                       ledger.pendingInvoices[index],
                     ),
                   ),
-                ),
-                const SizedBox(width: 24),
-                _buildSectionColumn(
+                );
+                final payoutsCol = _buildSectionColumn(
                   title: 'Pending Creator Payouts',
                   emptyMsg: 'All creators have been paid.',
                   itemCount: ledger.pendingPayouts.length,
@@ -73,8 +71,27 @@ class FinancialLedgerScreen extends StatelessWidget {
                       ledger.pendingPayouts[index],
                     ),
                   ),
-                ),
-              ],
+                );
+
+                if (constraints.maxWidth >= 900) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: invoicesCol),
+                      const SizedBox(width: 24),
+                      Expanded(child: payoutsCol),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    invoicesCol,
+                    const SizedBox(height: 24),
+                    payoutsCol,
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -158,43 +175,41 @@ class FinancialLedgerScreen extends StatelessWidget {
     required int itemCount,
     required IndexedWidgetBuilder itemBuilder,
   }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryDark,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.primaryDark,
           ),
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: itemCount == 0
-                ? Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Text(
-                      emptyMsg,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: itemCount,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: itemBuilder,
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: itemCount == 0
+              ? Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Text(
+                    emptyMsg,
+                    style: const TextStyle(color: Colors.grey),
                   ),
-          ),
-        ],
-      ),
+                )
+              : ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: itemCount,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: itemBuilder,
+                ),
+        ),
+      ],
     );
   }
 

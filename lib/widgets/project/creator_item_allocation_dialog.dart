@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/campaign_model.dart';
 
@@ -126,5 +126,5 @@ Future<void> showCreatorItemAllocationDialog({
         ],
       ),
     ),
-  );
+  ).whenComplete(qtyCtrl.dispose);
 }

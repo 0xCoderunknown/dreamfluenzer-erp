@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/client_provider.dart';
@@ -76,9 +76,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
     ),
   );
 
-  Future<void> _openAddDialog(BuildContext ctx, [dynamic client]) => showDialog(
+  Future<void> _openAddDialog(BuildContext ctx) => showDialog(
     context: ctx,
     barrierDismissible: false,
-    builder: (_) => AddClientDialog(clientToEdit: client),
+    builder: (_) => const AddClientDialog(),
   );
 }

@@ -42,8 +42,8 @@ class ProposalProvider extends ChangeNotifier {
             notifyListeners();
           },
           onError: (err) {
-            _handleError("Proposal Sync Failed", err);
             _isLoading = false;
+            _handleError("Proposal Sync Failed", err);
           },
         );
   }

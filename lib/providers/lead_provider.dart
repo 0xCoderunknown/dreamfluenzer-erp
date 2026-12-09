@@ -41,8 +41,8 @@ class LeadProvider extends ChangeNotifier {
             notifyListeners();
           },
           onError: (err) {
-            _handleError("Lead Sync Error", err);
             _isLoading = false;
+            _handleError("Lead Sync Error", err);
           },
         );
   }
@@ -77,7 +77,7 @@ class LeadProvider extends ChangeNotifier {
       // ─── TITANIUM REFACTOR: Using Service Update ───
       await _service.updateData(
         path: '${CloudPaths.leads}/$id',
-        data: {'status': newStatus.value},
+        data: {CloudFields.status: newStatus.value},
       );
     } catch (e) {
       _handleError("Update Lead Status Failed", e);
@@ -105,7 +105,7 @@ class LeadProvider extends ChangeNotifier {
 
       final targetedProposals = await _service.getCollection(
         path: CloudPaths.proposals,
-        queryBuilder: (query) => query.where('lead_id', isEqualTo: id),
+        queryBuilder: (query) => query.where(CloudFields.leadId, isEqualTo: id),
         builder: (doc) =>
             _service.getDocumentReference('${CloudPaths.proposals}/${doc.id}'),
       );

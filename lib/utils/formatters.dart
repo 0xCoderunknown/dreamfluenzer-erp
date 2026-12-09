@@ -12,6 +12,6 @@ class AppFormatters {
   static final DateFormat dateTime = DateFormat('dd MMM yyyy, hh:mm a');
   static final DateFormat monthOnly = DateFormat('MMM');
 
-  /// Formats an amount as `₹1,25,000` (rounded to whole rupees).
+  /// Formats an amount using Indian numbering (e.g. `₹1,25,000`).
   static String inr(num amount) => '₹${inrCurrency.format(amount)}';
 }

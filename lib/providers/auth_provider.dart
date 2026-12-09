@@ -1,16 +1,19 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppAuthProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   User? _user;
   bool _isLoading = false;
+  StreamSubscription<User?>? _authSub;
 
   // ─── INITIALIZATION STATE ───
   bool _isInitialized = false;
 
   AppAuthProvider() {
-    _auth.authStateChanges().listen(
+    _authSub = _auth.authStateChanges().listen(
       (User? user) {
         _user = user;
         _isInitialized = true;
@@ -24,6 +27,12 @@ class AppAuthProvider extends ChangeNotifier {
         Future.microtask(() => notifyListeners());
       },
     );
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 
   User? get user => _user;

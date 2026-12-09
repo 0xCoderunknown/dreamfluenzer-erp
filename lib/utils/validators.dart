@@ -1,4 +1,16 @@
 class Validators {
+  Validators._();
+
+  static final RegExp _stripPhoneChars = RegExp(r'[\s\-\(\)]');
+  static final RegExp _phoneRegex = RegExp(r'^[0-9]{10}$');
+  static final RegExp _emailRegex = RegExp(
+    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+  );
+  static final RegExp _igRegex = RegExp(
+    r'^(?!.*\.\.)(?!^\.)(?!.*\.$)[a-zA-Z0-9._]+$',
+  );
+  static final RegExp _upiRegex = RegExp(r'^[\w.-]+@[\w.-]+$');
+
   /// Validates standard 10-digit Indian phone numbers
   static String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -6,7 +18,7 @@ class Validators {
     }
 
     // Strip common formatting
-    final cleanPhone = value.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    final cleanPhone = value.replaceAll(_stripPhoneChars, '');
 
     // If it starts with +91, remove it to check the core 10 digits
     String coreDigits = cleanPhone;
@@ -17,8 +29,7 @@ class Validators {
     }
 
     // Final check: Must be exactly 10 digits now
-    final phoneRegex = RegExp(r'^[0-9]{10}$');
-    if (!phoneRegex.hasMatch(coreDigits)) {
+    if (!_phoneRegex.hasMatch(coreDigits)) {
       return 'Enter a valid 10-digit number';
     }
     return null;
@@ -29,10 +40,7 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Email is required';
     }
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
-    if (!emailRegex.hasMatch(value.trim())) {
+    if (!_emailRegex.hasMatch(value.trim())) {
       return 'Enter a valid email address';
     }
     return null;
@@ -42,15 +50,12 @@ class Validators {
   static String? validateInstagramHandle(String? value) {
     if (value == null || value.trim().isEmpty) return 'Handle is required';
 
-    final clean = value.replaceAll('@', '').trim();
+    final trimmed = value.trim();
+    final clean = trimmed.startsWith('@') ? trimmed.substring(1) : trimmed;
 
     if (clean.length > 30) return 'Max 30 characters';
 
-    // Hardened Regex:
-    // No consecutive dots, no starting/ending with dots
-    final igRegex = RegExp(r'^(?!.*\.\.)(?!^\.)(?!.*\.$)[a-zA-Z0-9._]+$');
-
-    if (!igRegex.hasMatch(clean)) {
+    if (!_igRegex.hasMatch(clean)) {
       return 'Invalid handle format';
     }
     return null;
@@ -60,8 +65,7 @@ class Validators {
   static String? validateUpi(String? value) {
     if (value == null || value.trim().isEmpty) return null; // Optional field
 
-    final upiRegex = RegExp(r'^[\w.-]+@[\w.-]+$');
-    if (!upiRegex.hasMatch(value.trim())) {
+    if (!_upiRegex.hasMatch(value.trim())) {
       return 'Enter a valid UPI ID (e.g. name@bank)';
     }
     return null;

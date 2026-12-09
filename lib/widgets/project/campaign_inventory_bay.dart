@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/campaign_model.dart';
 import '../../providers/campaign_provider.dart';
@@ -445,6 +445,10 @@ class CampaignInventoryBay extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      nameCtrl.dispose();
+      qtyCtrl.dispose();
+      gmvCtrl.dispose();
+    });
   }
 }

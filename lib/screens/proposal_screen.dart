@@ -146,7 +146,11 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       appBar: AppBar(
-        title: Text('New Proposal — ${widget.lead.businessName}'),
+        title: Text(
+          widget.existingProposal != null
+              ? 'Edit Proposal — ${widget.lead.businessName}'
+              : 'New Proposal — ${widget.lead.businessName}',
+        ),
         backgroundColor: Colors.white,
         foregroundColor: AppTheme.primaryDark,
         elevation: 0,
@@ -172,10 +176,12 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
                       customObjectiveController: _customObjectiveCtrl,
                       onProposalTypeChanged: (val) => setState(() {
                         _selectedProposalType = val;
-                        _customObjectiveCtrl.text =
-                            ProposalTextBlueprintManager.getDefaultObjectiveText(
-                              widget.lead.businessName,
-                            );
+                        if (_customObjectiveCtrl.text.trim().isEmpty) {
+                          _customObjectiveCtrl.text =
+                              ProposalTextBlueprintManager.getDefaultObjectiveText(
+                                widget.lead.businessName,
+                              );
+                        }
                       }),
                     ),
                     const SizedBox(height: 16),
@@ -350,74 +356,86 @@ class _ProposalEngineScreenState extends State<ProposalEngineScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isProcessing = true);
 
-    final leadProvider = widget.lead.copyWith(
-      customObjective: _customObjectiveCtrl.text.trim(),
-      locationCity: _locationCityCtrl.text.trim(),
-    );
-
-    final allRosterCreators = context.read<CreatorProvider>().creators;
-
-    final compiledProposal = ProposalCompilerEngine.compile(
-      proposalId: widget.existingProposal?.id ?? '',
-      leadId: widget.lead.id,
-      proposalType: _selectedProposalType,
-      selectedCreatorIds: _selectedCreatorIds,
-      addOnsList: _addOnsList,
-      agencyFee: double.tryParse(_agencyFeeCtrl.text) ?? 0.0,
-      internalNotes: _internalNotesCtrl.text.trim(),
-      payoutOverrides: {
-        for (final id in _selectedCreatorIds)
-          id: ?double.tryParse(_payoutControllers[id]?.text ?? ''),
-      },
-      usageRightsByCreator: {
-        for (final id in _selectedCreatorIds)
-          if (_usageRightsControllers[id]?.text.trim() case final s?
-              when s.isNotEmpty)
-            id: s,
-      },
-      exclusivityByCreator: {
-        for (final id in _selectedCreatorIds)
-          if (_exclusivityControllers[id]?.text.trim() case final s?
-              when s.isNotEmpty)
-            id: s,
-      },
-      deliverableSelections: _deliverableSelections,
-      allRosterCreators: allRosterCreators,
-      defaultStatus: widget.existingProposal?.status ?? ProposalStatus.draft,
-      defaultCreatedAt: widget.existingProposal?.createdAt ?? DateTime.now(),
-    );
-
-    final provider = context.read<ProposalProvider>();
-    final Proposal savedProposal;
-    if (widget.existingProposal != null) {
-      await provider.updateProposal(compiledProposal);
-      savedProposal = compiledProposal;
-    } else {
-      savedProposal = await provider.addProposal(compiledProposal);
-    }
-
-    if (exportPdf && mounted) {
-      final creatorProvider = context.read<CreatorProvider>();
-      await PdfService.generatePitchPdf(
-        savedProposal,
-        leadProvider,
-        creatorProvider,
+    try {
+      final leadProvider = widget.lead.copyWith(
+        customObjective: _customObjectiveCtrl.text.trim(),
+        locationCity: _locationCityCtrl.text.trim(),
       );
-    }
 
-    if (mounted) {
-      setState(() => _isProcessing = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            exportPdf
-                ? 'Proposal saved and PDF generated!'
-                : 'Draft saved successfully!',
+      final allRosterCreators = context.read<CreatorProvider>().creators;
+
+      final compiledProposal = ProposalCompilerEngine.compile(
+        proposalId: widget.existingProposal?.id ?? '',
+        leadId: widget.lead.id,
+        proposalType: _selectedProposalType,
+        selectedCreatorIds: _selectedCreatorIds,
+        addOnsList: _addOnsList,
+        agencyFee: double.tryParse(_agencyFeeCtrl.text) ?? 0.0,
+        internalNotes: _internalNotesCtrl.text.trim(),
+        payoutOverrides: {
+          for (final id in _selectedCreatorIds)
+            id: ?double.tryParse(_payoutControllers[id]?.text ?? ''),
+        },
+        usageRightsByCreator: {
+          for (final id in _selectedCreatorIds)
+            if (_usageRightsControllers[id]?.text.trim() case final s?
+                when s.isNotEmpty)
+              id: s,
+        },
+        exclusivityByCreator: {
+          for (final id in _selectedCreatorIds)
+            if (_exclusivityControllers[id]?.text.trim() case final s?
+                when s.isNotEmpty)
+              id: s,
+        },
+        deliverableSelections: _deliverableSelections,
+        allRosterCreators: allRosterCreators,
+        defaultStatus: widget.existingProposal?.status ?? ProposalStatus.draft,
+        defaultCreatedAt: widget.existingProposal?.createdAt ?? DateTime.now(),
+      );
+
+      final provider = context.read<ProposalProvider>();
+      final Proposal savedProposal;
+      if (widget.existingProposal != null) {
+        await provider.updateProposal(compiledProposal);
+        savedProposal = compiledProposal;
+      } else {
+        savedProposal = await provider.addProposal(compiledProposal);
+      }
+
+      if (exportPdf && mounted) {
+        final creatorProvider = context.read<CreatorProvider>();
+        await PdfService.generatePitchPdf(
+          savedProposal,
+          leadProvider,
+          creatorProvider,
+        );
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exportPdf
+                  ? 'Proposal saved and PDF generated!'
+                  : 'Draft saved successfully!',
+            ),
+            backgroundColor: AppTheme.primaryPurple,
+            duration: const Duration(seconds: 2),
           ),
-          backgroundColor: AppTheme.primaryPurple,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to save proposal: $e'),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 }

@@ -24,9 +24,12 @@ class ShellScreen extends StatelessWidget {
               backgroundColor: Colors.white,
               foregroundColor: AppTheme.primaryDark,
               elevation: 0,
-              title: const Text(
-                'DreamFluenzer ERP',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              title: Text(
+                AgencyConfig.portalTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
       drawer: isDesktop ? null : const Drawer(child: _SideNav()),
@@ -124,7 +127,7 @@ class _SideNav extends StatelessWidget {
     );
   }
 
-  Widget _sectionLabel(String text, {Color? color}) {
+  Widget _sectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       child: Text(
@@ -132,7 +135,7 @@ class _SideNav extends StatelessWidget {
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
-          color: color ?? Colors.grey.shade400,
+          color: Colors.grey.shade400,
           letterSpacing: 1.2,
         ),
       ),

@@ -1,6 +1,8 @@
 import '../domain/app_enums.dart';
 
 class ProposalTextBlueprintManager {
+  ProposalTextBlueprintManager._();
+
   static const String defaultUsageRights = '30 Days (Social Media)';
   static const String defaultExclusivity = '14 Days (Same Category)';
 

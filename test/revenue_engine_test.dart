@@ -227,7 +227,7 @@ void main() {
       );
 
       expect(ledger.totalReceivables, 30000.0);
-      expect(ledger.totalPayables, 15000.0);
+      expect(ledger.totalPayables, 10000.0);
       // Margin = 50000 (effectiveBudget) - 5000 (expenses) - 15000 (agreedPayout) = 30000
       expect(ledger.projectedMargin, 30000.0);
       expect(ledger.pendingInvoices.length, 1);

@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/app_enums.dart';
@@ -26,9 +26,8 @@ class _CreatorRosterScreenState extends State<CreatorRosterScreen> {
     final creatorProv = context.watch<CreatorProvider>();
     final allCreators = creatorProv.creators;
 
+    final search = _searchQuery.toLowerCase().trim();
     final filteredCreators = allCreators.where((c) {
-      final search = _searchQuery.toLowerCase().trim();
-
       final matchesSearch =
           search.isEmpty ||
           c.fullName.toLowerCase().contains(search) ||

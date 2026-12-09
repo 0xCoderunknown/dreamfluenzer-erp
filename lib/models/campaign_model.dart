@@ -36,7 +36,7 @@ class CampaignInventory {
       CampaignInventory(
         id: m['id'] ?? '',
         itemName: m['item_name'] ?? '',
-        totalQuantity: m['total_quantity'] as int? ?? 0,
+        totalQuantity: (m['total_quantity'] as num?)?.toInt() ?? 0,
         gmvPerUnit: (m['gmv_per_unit'] as num?)?.toDouble() ?? 0.0,
         isReturnable: m['is_returnable'] ?? false,
         status: InventoryStatus.fromString(m['status'] ?? 'Waiting on Brand'),
@@ -72,7 +72,7 @@ class AllocatedItem {
   factory AllocatedItem.fromMap(Map<String, dynamic> m) => AllocatedItem(
     inventoryId: m['inventory_id'] ?? '',
     itemName: m['item_name'] ?? '',
-    quantity: m['quantity'] as int? ?? 0,
+    quantity: (m['quantity'] as num?)?.toInt() ?? 0,
     status: AllocationStatus.fromString(m['status'] ?? 'Pending Dispatch'),
     notes: m['notes'] ?? '',
   );
@@ -138,7 +138,7 @@ class AssignedCreator {
           : DateTime.now(),
       agreedPayout: (m['agreed_payout'] as num?)?.toDouble() ?? 0.0,
       pipelineStatus: PipelineStatus.fromString(
-        m['pipeline_status'] ?? 'Pending',
+        m['pipeline_status'] ?? PipelineStatus.draftRequested.value,
       ),
       isPaid: m['is_paid'] ?? false,
       deliverables: (m['deliverables'] as List? ?? [])

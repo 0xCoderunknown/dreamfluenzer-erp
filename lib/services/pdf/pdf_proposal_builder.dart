@@ -111,14 +111,10 @@ class PdfProposalBuilder {
               ),
             )
           else
-            ...cardDataList.asMap().entries.map(
-              (e) => pw.Padding(
+            ...cardDataList.map(
+              (card) => pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: _Dt.sp2),
-                child: buildCreatorCard(
-                  data: e.value,
-                  index: e.key,
-                  fonts: fonts,
-                ),
+                child: buildCreatorCard(data: card, fonts: fonts),
               ),
             ),
 
@@ -127,7 +123,6 @@ class PdfProposalBuilder {
           pw.SizedBox(height: _Dt.sp2),
           buildMetricsDashboard(
             fonts: fonts,
-            lead: lead,
             proposal: proposal,
             cardDataList: cardDataList,
           ),
@@ -153,12 +148,7 @@ class PdfProposalBuilder {
 
           buildSectionLabel('SECTION 04', 'TERMS & CONDITIONS', fonts: fonts),
           pw.SizedBox(height: _Dt.sp3),
-          buildGuidelinesPanel(
-            fonts: fonts,
-            cardDataList: cardDataList,
-            lead: lead,
-            proposal: proposal,
-          ),
+          buildGuidelinesPanel(fonts: fonts, proposal: proposal),
           pw.SizedBox(height: _Dt.sp3),
           buildNextStepsActionPanel(fonts: fonts),
           pw.SizedBox(height: _Dt.sp3),

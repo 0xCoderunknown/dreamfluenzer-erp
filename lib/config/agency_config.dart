@@ -13,7 +13,7 @@ class AgencyConfig {
   static String portalTitle = 'Agency ERP';
   static String legalEntity = 'My Agency Pvt Ltd';
   static String location = 'City, State, Country';
-  static const String defaultCity = 'City';
+  static String defaultCity = 'City';
   static String websiteUrl = 'myagency.com';
 
   // ─── ADMIN PROFILE & GREETINGS ───
@@ -38,11 +38,12 @@ class AgencyConfig {
     portalTitle = data['portalTitle'] as String? ?? portalTitle;
     legalEntity = data['legalEntity'] as String? ?? legalEntity;
     location = data['location'] as String? ?? location;
+    defaultCity = data['defaultCity'] as String? ?? defaultCity;
     websiteUrl = data['websiteUrl'] as String? ?? websiteUrl;
     adminDisplayName = data['adminDisplayName'] as String? ?? adminDisplayName;
     adminGreetingName =
         data['adminGreetingName'] as String? ?? adminGreetingName;
-    if (data['loginRequired'] != null) {
+    if (data['loginRequired'] is bool) {
       loginRequired = data['loginRequired'] as bool;
     }
     bankName = data['bankName'] as String? ?? bankName;

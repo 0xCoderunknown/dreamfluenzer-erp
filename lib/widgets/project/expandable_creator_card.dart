@@ -110,7 +110,7 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (_hasError) return;
 
     final updatedCreator = widget.creator.copyWith(
@@ -120,15 +120,26 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
       advancePaid: double.tryParse(_advanceCtrl.text) ?? 0.0,
       allocatedItems: _allocatedItems,
     );
-    widget.campaignProv.updateCreatorInCampaign(
-      projectId: widget.project.id,
-      campaignId: widget.campaign.id,
-      updatedCreator: updatedCreator,
-    );
-    setState(() {
-      _hasUnsavedChanges = false;
-      _isExpanded = false;
-    });
+    try {
+      await widget.campaignProv.updateCreatorInCampaign(
+        projectId: widget.project.id,
+        campaignId: widget.campaign.id,
+        updatedCreator: updatedCreator,
+      );
+      if (!mounted) return;
+      setState(() {
+        _hasUnsavedChanges = false;
+        _isExpanded = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update creator: $e'),
+          backgroundColor: AppTheme.error,
+        ),
+      );
+    }
   }
 
   bool get _canChangePipeline {
@@ -167,10 +178,11 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
         creator: widget.creator,
         allocatedItems: _allocatedItems,
         onStatusChanged: (item, val) {
+          final idx = _allocatedItems.indexWhere(
+            (i) => i.inventoryId == item.inventoryId,
+          );
+          if (idx == -1) return;
           setState(() {
-            final idx = _allocatedItems.indexWhere(
-              (i) => i.inventoryId == item.inventoryId,
-            );
             _allocatedItems[idx] = AllocatedItem(
               inventoryId: item.inventoryId,
               itemName: item.itemName,
@@ -179,7 +191,7 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
               notes: item.notes,
             );
           });
-          _checkForChanges();
+          _save();
         },
       );
     }
@@ -394,63 +406,18 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
               ),
           ],
         ),
-        if (_allocatedItems.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No items allocated to this creator yet.',
-              style: TextStyle(
-                fontSize: 12,
-                fontStyle: FontStyle.italic,
-                color: Colors.grey,
+        CreatorAllocatedItemsList(
+          allocatedItems: _allocatedItems,
+          isLocked: widget.isLocked,
+          onRemove: (item) {
+            setState(
+              () => _allocatedItems.removeWhere(
+                (i) => i.inventoryId == item.inventoryId,
               ),
-            ),
-          )
-        else
-          ..._allocatedItems.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${item.quantity}x ${item.itemName}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Status: ${item.status.value}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.primaryPurple,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (!widget.isLocked)
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        size: 18,
-                        color: Colors.red,
-                      ),
-                      padding: const EdgeInsets.only(left: 16),
-                      constraints: const BoxConstraints(),
-                      onPressed: () {
-                        setState(
-                          () => _allocatedItems.removeWhere(
-                            (i) => i.inventoryId == item.inventoryId,
-                          ),
-                        );
-                        _checkForChanges();
-                      },
-                    ),
-                ],
-              ),
-            ),
-          ),
+            );
+            _checkForChanges();
+          },
+        ),
       ],
     );
   }

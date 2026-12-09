@@ -131,22 +131,33 @@ class _ProjectCreationWizardState extends State<ProjectCreationWizard> {
     try {
       final projectProv = context.read<ProjectProvider>();
 
+      final existingClients = context.read<ClientProvider>().clients;
       String finalClientId;
       Client? newClient;
+      String resolvedLeadName;
 
       if (_linkExistingClient) {
         if (_selectedClientId == null) throw Exception("Select a client.");
         finalClientId = _selectedClientId!;
+        final matchedClient = existingClients
+            .where((c) => c.id == finalClientId)
+            .firstOrNull;
+        resolvedLeadName = matchedClient?.contactName ?? '';
       } else {
         finalClientId = '';
+        final rawInsta = _instaController.text.trim();
+        final cleanInsta = rawInsta.startsWith('@')
+            ? rawInsta.substring(1)
+            : rawInsta;
+        resolvedLeadName = _contactPersonController.text.trim();
         newClient = Client(
           id: '',
           businessName: _businessNameController.text.trim(),
           industryType: _industryController.text.trim(),
-          contactName: _contactPersonController.text.trim(),
+          contactName: resolvedLeadName,
           contactPhone: _phoneController.text.trim(),
           email: _emailController.text.trim(),
-          instaHandle: _instaController.text.trim().replaceAll('@', ''),
+          instaHandle: cleanInsta,
           location: _locationController.text.trim(),
           tier: _selectedTier,
           notes: widget.sourceLead?.notes ?? '',
@@ -157,7 +168,7 @@ class _ProjectCreationWizardState extends State<ProjectCreationWizard> {
         id: '',
         clientId: finalClientId,
         projectName: _projectNameController.text.trim(),
-        leadName: _contactPersonController.text.trim(),
+        leadName: resolvedLeadName,
         dealType: _selectedDealType,
         status: ProjectStatus.active,
         deadline: _deadline,

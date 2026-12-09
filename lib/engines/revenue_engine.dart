@@ -71,6 +71,8 @@ class ProjectProgressStats {
 }
 
 class RevenueEngine {
+  RevenueEngine._();
+
   static const double currentGstRate = 0.18;
 
   // ─── 1. CORE INVOICE LOGIC ───
@@ -202,14 +204,18 @@ class RevenueEngine {
         margin -= ac.agreedPayout;
 
         if (!ac.isPaid) {
-          payables += ac.agreedPayout;
+          final netRemaining = (ac.agreedPayout - ac.advancePaid).clamp(
+            0.0,
+            double.infinity,
+          );
+          payables += netRemaining;
           final creator = creatorMap[ac.creatorId];
 
           pendingCreatorPayouts.add({
             'projectId': parentProject.id,
             'campaignTitle': camp.title,
             'creatorName': creator?.fullName ?? 'Deleted Creator',
-            'amount': ac.agreedPayout - ac.advancePaid,
+            'amount': netRemaining,
             'isUrgent':
                 ac.pipelineStatus == PipelineStatus.postedLive ||
                 parentProject.status == ProjectStatus.completed,
@@ -276,7 +282,9 @@ class RevenueEngine {
     return campaigns.fold(0.0, (double sum, c) {
       final creatorCost = c.assignedCreators.fold(
         0.0,
-        (s, ac) => s + ac.agreedPayout,
+        (s, ac) => ac.pipelineStatus == PipelineStatus.dropped
+            ? s
+            : s + ac.agreedPayout,
       );
       return sum + c.expenses + creatorCost;
     });

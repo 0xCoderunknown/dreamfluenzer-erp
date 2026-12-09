@@ -8,6 +8,46 @@ import '../models/log_event_model.dart';
 import 'firestore_service.dart';
 
 class AuditLoggerService {
+  AuditLoggerService._();
+
+  static void _attachLog({
+    required FirestoreService service,
+    required void Function(dynamic ref, Map<String, dynamic> data) write,
+    required String projectId,
+    required String creatorId,
+    required LogType type,
+    required String action,
+    required String note,
+    required String actor,
+    double? amount,
+    String? reason,
+  }) {
+    final projectHistoryPath =
+        '${CloudPaths.projects}/$projectId/${CloudPaths.history}';
+    final log = LogEvent(
+      id: service.generateId(projectHistoryPath),
+      type: type,
+      action: action,
+      note: note,
+      timestamp: DateTime.now(),
+      actor: actor,
+      amount: amount,
+      reason: reason,
+    );
+    final data = log.toMap();
+
+    write(service.getDocumentReference('$projectHistoryPath/${log.id}'), data);
+
+    if (creatorId.isNotEmpty && creatorId != 'AGENCY') {
+      write(
+        service.getDocumentReference(
+          '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${log.id}',
+        ),
+        data,
+      );
+    }
+  }
+
   // ─── 1. BATCH LOGGING ───
   /// Automatically writes the log to the Project's history using a WriteBatch.
   static void attachLogToBatch({
@@ -22,28 +62,18 @@ class AuditLoggerService {
     double? amount,
     String? reason,
   }) {
-    final log = LogEvent(
-      id: 'log_${DateTime.now().millisecondsSinceEpoch}',
+    _attachLog(
+      service: service,
+      write: (ref, data) => batch.set(ref, data),
+      projectId: projectId,
+      creatorId: creatorId,
       type: type,
       action: action,
       note: note,
-      timestamp: DateTime.now(),
       actor: actor,
       amount: amount,
       reason: reason,
     );
-
-    final projectLogRef = service.getDocumentReference(
-      '${CloudPaths.projects}/$projectId/${CloudPaths.history}/${log.id}',
-    );
-    batch.set(projectLogRef, log.toMap());
-
-    if (creatorId.isNotEmpty && creatorId != 'AGENCY') {
-      final creatorLogRef = service.getDocumentReference(
-        '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${log.id}',
-      );
-      batch.set(creatorLogRef, log.toMap());
-    }
   }
 
   // ─── 2. TRANSACTION LOGGING ───
@@ -61,28 +91,18 @@ class AuditLoggerService {
     double? amount,
     String? reason,
   }) {
-    final log = LogEvent(
-      id: 'log_${DateTime.now().millisecondsSinceEpoch}',
+    _attachLog(
+      service: service,
+      write: (ref, data) => transaction.set(ref, data),
+      projectId: projectId,
+      creatorId: creatorId,
       type: type,
       action: action,
       note: note,
-      timestamp: DateTime.now(),
       actor: actor,
       amount: amount,
       reason: reason,
     );
-
-    final projectLogRef = service.getDocumentReference(
-      '${CloudPaths.projects}/$projectId/${CloudPaths.history}/${log.id}',
-    );
-    transaction.set(projectLogRef, log.toMap());
-
-    if (creatorId.isNotEmpty && creatorId != 'AGENCY') {
-      final creatorLogRef = service.getDocumentReference(
-        '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${log.id}',
-      );
-      transaction.set(creatorLogRef, log.toMap());
-    }
   }
 
   // ─── 4. FETCHING LOGS ───

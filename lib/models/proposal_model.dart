@@ -107,14 +107,14 @@ class PitchAddOn {
     'id': id,
     'description': description,
     'price': price,
-    'creatorId': creatorId,
+    'creator_id': creatorId,
   };
 
   factory PitchAddOn.fromMap(Map<String, dynamic> m) => PitchAddOn(
     id: m['id'] ?? 'addon_${DateTime.now().millisecondsSinceEpoch}',
     description: m['description'] ?? '',
     price: (m['price'] as num?)?.toDouble() ?? 0.0,
-    creatorId: m['creatorId'],
+    creatorId: (m['creator_id'] ?? m['creatorId']) as String?,
   );
 }
 
@@ -205,6 +205,8 @@ class Proposal {
     ProposalStatus? status,
     String? internalNotes,
   }) {
+    final bool pricingChanged =
+        creators != null || addOns != null || agencyFee != null;
     return Proposal(
       id: id ?? this.id,
       leadId: leadId,
@@ -215,7 +217,7 @@ class Proposal {
       status: status ?? this.status,
       createdAt: createdAt,
       internalNotes: internalNotes ?? this.internalNotes,
-      storedClientPrice: _storedClientPrice,
+      storedClientPrice: pricingChanged ? null : _storedClientPrice,
     );
   }
 }

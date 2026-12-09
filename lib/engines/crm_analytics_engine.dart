@@ -3,6 +3,12 @@ import '../models/campaign_model.dart';
 import '../models/project_model.dart';
 
 class CrmAnalyticsEngine {
+  CrmAnalyticsEngine._();
+
+  static bool _isActivePipeline(PipelineStatus status) =>
+      status == PipelineStatus.draftRequested ||
+      status == PipelineStatus.reviewing ||
+      status == PipelineStatus.changesRequested;
   static List<Campaign> getCampaignHistoryForCreator(
     String creatorId,
     List<Campaign> allCampaigns,
@@ -24,7 +30,8 @@ class CrmAnalyticsEngine {
 
     for (var camp in history) {
       for (var ac in camp.assignedCreators) {
-        if (ac.creatorId == creatorId) {
+        if (ac.creatorId == creatorId &&
+            ac.pipelineStatus != PipelineStatus.dropped) {
           total += ac.agreedPayout;
         }
       }
@@ -39,12 +46,7 @@ class CrmAnalyticsEngine {
     int count = 0;
     for (var camp in allCampaigns) {
       for (var ac in camp.assignedCreators) {
-        if (ac.creatorId == creatorId &&
-            [
-              PipelineStatus.draftRequested,
-              PipelineStatus.reviewing,
-              PipelineStatus.changesRequested,
-            ].contains(ac.pipelineStatus)) {
+        if (ac.creatorId == creatorId && _isActivePipeline(ac.pipelineStatus)) {
           count++;
         }
       }
@@ -59,20 +61,15 @@ class CrmAnalyticsEngine {
   ) {
     final today = DateTime.now();
     final nextMonth = today.add(const Duration(days: 30));
+    final projectMap = {for (final p in allProjects) p.id: p};
     List<Map<String, dynamic>> upcoming = [];
 
     for (var camp in allCampaigns) {
       for (var ac in camp.assignedCreators) {
         if (ac.creatorId == creatorId &&
-            [
-              PipelineStatus.draftRequested,
-              PipelineStatus.reviewing,
-              PipelineStatus.changesRequested,
-            ].contains(ac.pipelineStatus) &&
+            _isActivePipeline(ac.pipelineStatus) &&
             ac.individualDeadline.isBefore(nextMonth)) {
-          final parentProject = allProjects
-              .where((p) => p.id == camp.projectId)
-              .firstOrNull;
+          final parentProject = projectMap[camp.projectId];
           String projectName = parentProject?.projectName ?? 'Unknown';
 
           upcoming.add({

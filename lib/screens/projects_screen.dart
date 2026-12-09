@@ -33,6 +33,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final clientMap = {for (var c in clients) c.id: c};
 
     // ─── 2. SEARCH & ARTIFACT FILTERING ───
+    final search = _query.toLowerCase().trim();
     final filtered = projects.where((p) {
       final isArchivedStatus =
           p.status == ProjectStatus.completed ||
@@ -43,7 +44,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
       final clientName =
           clientMap[p.clientId]?.businessName ?? 'Unknown Client';
-      final search = _query.toLowerCase().trim();
 
       if (search.isEmpty) return true;
 

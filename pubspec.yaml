@@ -12,13 +12,13 @@ dependencies:
   cloud_firestore: ^7.2.0
   firebase_auth: ^7.1.0
   firebase_core: ^5.2.0
-  go_router: ^18.1.5
+  go_router: ^18.2.0
   intl: ^0.20.3
   pdf: ^3.13.1
   printing: ^5.15.1
   provider: ^6.1.5+1
   url_launcher: ^6.3.3
-  material_ui: ^1.12.0
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

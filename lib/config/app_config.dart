@@ -50,6 +50,10 @@ class AppConfig {
       throw StateError(
         '[AppConfig] Malformed JSON in assets/config/config.json: $e',
       );
+    } on TypeError catch (e) {
+      throw StateError(
+        '[AppConfig] Invalid JSON structure in assets/config/config.json: $e',
+      );
     } catch (_) {
       // 2. Fall back to public demo config for open-source contributors
       try {

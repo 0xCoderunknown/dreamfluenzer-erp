@@ -45,7 +45,7 @@ class CreatorProvider extends ChangeNotifier {
             notifyListeners();
           },
           onError: (err) {
-            _error = "creator Sync Failed: $err";
+            _error = "Creator Sync Failed: $err";
             _isLoading = false;
             notifyListeners();
           },
@@ -122,30 +122,38 @@ class CreatorProvider extends ChangeNotifier {
     String creatorId, {
     String actor = 'System',
   }) async {
-    final batch = _service.batch;
-    final creatorRef = _service.getDocumentReference(
-      '${CloudPaths.creators}/$creatorId',
-    );
+    try {
+      final batch = _service.batch;
+      final creatorRef = _service.getDocumentReference(
+        '${CloudPaths.creators}/$creatorId',
+      );
 
-    batch.update(creatorRef, {
-      CloudFields.status: CreatorStatus.inactive.value,
-    });
+      batch.update(creatorRef, {
+        CloudFields.status: CreatorStatus.inactive.value,
+      });
 
-    final log = LogEvent(
-      id: 'log_${DateTime.now().millisecondsSinceEpoch}',
-      type: LogType.creator,
-      action: 'CREATOR_DEACTIVATED',
-      note: 'Creator marked as Inactive/Retired.',
-      timestamp: DateTime.now(),
-      actor: actor,
-    );
+      final logId = _service.generateId(
+        '${CloudPaths.creators}/$creatorId/${CloudPaths.history}',
+      );
+      final log = LogEvent(
+        id: logId,
+        type: LogType.creator,
+        action: 'CREATOR_DEACTIVATED',
+        note: 'Creator marked as Inactive/Retired.',
+        timestamp: DateTime.now(),
+        actor: actor,
+      );
 
-    final logRef = _service.getDocumentReference(
-      '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${log.id}',
-    );
-    batch.set(logRef, log.toMap());
+      final logRef = _service.getDocumentReference(
+        '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${log.id}',
+      );
+      batch.set(logRef, log.toMap());
 
-    await batch.commit();
+      await batch.commit();
+    } catch (e) {
+      _handleError("Deactivate Creator Failed", e);
+      rethrow;
+    }
   }
 
   // ─── BEHAVIOR: Strike System (3-Strikes Auto-Deactivation) ───
@@ -155,55 +163,62 @@ class CreatorProvider extends ChangeNotifier {
     String reason,
     String actor,
   ) async {
-    final creator = creatorById(creatorId);
-    if (creator == null) return;
+    try {
+      final creator = creatorById(creatorId);
+      if (creator == null) return;
 
-    final newStrikeLevel = creator.strikeLevel + 1;
-    final batch = _service.batch;
-    final creatorRef = _service.getDocumentReference(
-      '${CloudPaths.creators}/$creatorId',
-    );
+      final newStrikeLevel = creator.strikeLevel + 1;
+      final batch = _service.batch;
+      final creatorRef = _service.getDocumentReference(
+        '${CloudPaths.creators}/$creatorId',
+      );
+      final historyPath =
+          '${CloudPaths.creators}/$creatorId/${CloudPaths.history}';
 
-    batch.update(creatorRef, {'strike_level': newStrikeLevel});
+      batch.update(creatorRef, {'strike_level': newStrikeLevel});
 
-    // 2. Automate: 3 Strikes = Auto-Deactivation
-    if (newStrikeLevel >= 3) {
-      batch.update(creatorRef, {
-        CloudFields.status: CreatorStatus.inactive.value,
-      });
+      // 2. Automate: 3 Strikes = Auto-Deactivation
+      if (newStrikeLevel >= 3) {
+        batch.update(creatorRef, {
+          CloudFields.status: CreatorStatus.inactive.value,
+        });
 
-      final deactivationLog = LogEvent(
-        id: 'log_auto_${DateTime.now().millisecondsSinceEpoch}',
+        final deactivationLog = LogEvent(
+          id: _service.generateId(historyPath),
+          type: LogType.creator,
+          action: 'AUTO_DEACTIVATED',
+          note: 'Deactivated due to reaching 3 strikes.',
+          timestamp: DateTime.now().add(const Duration(seconds: 1)),
+          actor: '${AgencyConfig.agencyName} System',
+        );
+
+        final deactivationLogRef = _service.getDocumentReference(
+          '$historyPath/${deactivationLog.id}',
+        );
+        batch.set(deactivationLogRef, deactivationLog.toMap());
+      }
+
+      final strikeLog = LogEvent(
+        id: _service.generateId(historyPath),
         type: LogType.creator,
-        action: 'AUTO_DEACTIVATED',
-        note: 'Deactivated due to reaching 3 strikes.',
-        timestamp: DateTime.now().add(const Duration(seconds: 1)),
-        actor: '${AgencyConfig.agencyName} System',
+        action: 'STRIKE_ISSUED',
+        note:
+            'Strike $newStrikeLevel issued. Cooldown probation active until: ${AppFormatters.mediumDate.format(DateTime.now().add(const Duration(days: 60)))}',
+        timestamp: DateTime.now(),
+        actor: actor,
+        reason: reason,
       );
 
-      final deactivationLogRef = _service.getDocumentReference(
-        '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${deactivationLog.id}',
+      final strikeLogRef = _service.getDocumentReference(
+        '$historyPath/${strikeLog.id}',
       );
-      batch.set(deactivationLogRef, deactivationLog.toMap());
+      batch.set(strikeLogRef, strikeLog.toMap());
+
+      await batch.commit();
+    } catch (e) {
+      _handleError("Issue Strike Failed", e);
+      rethrow;
     }
-
-    final strikeLog = LogEvent(
-      id: 'log_${DateTime.now().millisecondsSinceEpoch}',
-      type: LogType.creator,
-      action: 'STRIKE_ISSUED',
-      note:
-          'Strike $newStrikeLevel issued. Cooldown probation active until: ${AppFormatters.mediumDate.format(DateTime.now().add(const Duration(days: 60)))}',
-      timestamp: DateTime.now(),
-      actor: actor,
-      reason: reason,
-    );
-
-    final strikeLogRef = _service.getDocumentReference(
-      '${CloudPaths.creators}/$creatorId/${CloudPaths.history}/${strikeLog.id}',
-    );
-    batch.set(strikeLogRef, strikeLog.toMap());
-
-    await batch.commit();
   }
 
   // ─── LOGGING & HISTORY ───

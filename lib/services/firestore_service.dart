@@ -17,6 +17,10 @@ class FirestoreService {
   /// Provides a fresh WriteBatch for atomic operations.
   WriteBatch get batch => _db.batch();
 
+  /// Runs an atomic Firestore transaction.
+  Future<T> runTransaction<T>(TransactionHandler<T> updateFunction) =>
+      _db.runTransaction(updateFunction);
+
   // ===========================================================================
   // 2. READ OPERATIONS (STREAMS & FUTURES)
   // ===========================================================================

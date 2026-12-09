@@ -16,6 +16,7 @@ class RuleResult {
 }
 
 class FroyoRules {
+  FroyoRules._();
   // ===========================================================================
   // 1. THE ARCHIVE AUDITOR (Project Closure)
   // ===========================================================================
@@ -40,10 +41,9 @@ class FroyoRules {
         final status = creator.pipelineStatus;
 
         // Terminal States: Work is finished or officially stopped.
-        final isTerminal = [
-          PipelineStatus.postedLive,
-          PipelineStatus.dropped,
-        ].contains(status);
+        final isTerminal =
+            status == PipelineStatus.postedLive ||
+            status == PipelineStatus.dropped;
 
         if (!isTerminal) {
           return RuleResult.fail(
@@ -83,6 +83,11 @@ class FroyoRules {
     required double projectAdvanceReceived,
     required double otherCreatorsTotalAdvance,
   }) {
+    // Check 0: Non-negative advance
+    if (requestedAdvance < 0) {
+      return RuleResult.fail('Advance amount cannot be negative.');
+    }
+
     // Check 1: Individual Payout Cap
     if (requestedAdvance > agreedPayout) {
       return RuleResult.fail(RuleMessages.advanceExceedsPayout(agreedPayout));

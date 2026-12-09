@@ -50,7 +50,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             Expanded(
               child: filtered.isEmpty
                   ? _buildEmptyState()
-                  : _buildGrid(filtered, clients, allCampaigns),
+                  : _buildGrid(filtered, clientMap, allCampaigns),
             ),
           ],
         ),
@@ -93,7 +93,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Widget _buildGrid(
     List<Project> filtered,
-    List<Client> clients,
+    Map<String, Client> clientMap,
     List<Campaign> allCampaigns,
   ) {
     return GridView.builder(
@@ -106,7 +106,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       itemCount: filtered.length,
       itemBuilder: (context, index) {
         final p = filtered[index];
-        final client = clients.where((c) => c.id == p.clientId).firstOrNull;
+        final client = clientMap[p.clientId];
 
         final projectCampaigns = allCampaigns
             .where((c) => c.projectId == p.id)
