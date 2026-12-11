@@ -75,7 +75,7 @@ class ProposalRowItem extends StatelessWidget {
                         alpha: 0.1,
                       ),
                       child: Text(
-                        creator.fullName[0].toUpperCase(),
+                        AppFormatters.initial(creator.fullName),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,

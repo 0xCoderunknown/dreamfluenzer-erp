@@ -244,7 +244,7 @@ class CreatorProfileDialog extends StatelessWidget {
           radius: 36,
           backgroundColor: AppTheme.primaryPurple.withValues(alpha: 0.1),
           child: Text(
-            creator.fullName[0].toUpperCase(),
+            AppFormatters.initial(creator.fullName),
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,

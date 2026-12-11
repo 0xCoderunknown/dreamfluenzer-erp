@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart'
-    show WriteBatch, Transaction;
+    show DocumentReference, WriteBatch, Transaction;
 import 'package:flutter/foundation.dart';
 
 import '../config/firestore_constants.dart';
@@ -12,7 +12,8 @@ class AuditLoggerService {
 
   static void _attachLog({
     required FirestoreService service,
-    required void Function(dynamic ref, Map<String, dynamic> data) write,
+    required void Function(DocumentReference ref, Map<String, dynamic> data)
+    write,
     required String projectId,
     required String creatorId,
     required LogType type,

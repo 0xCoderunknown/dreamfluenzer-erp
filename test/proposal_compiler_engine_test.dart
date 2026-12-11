@@ -70,6 +70,10 @@ void main() {
         AppFormatters.mediumDate.format(DateTime(2026, 11, 28)),
         '28 Nov 2026',
       );
+      expect(AppFormatters.initial(''), '?');
+      expect(AppFormatters.initial('  rahul'), 'R');
+      expect(AppFormatters.initials('  '), '?');
+      expect(AppFormatters.initials('Acme  Corp'), 'AC');
     });
   });
 }

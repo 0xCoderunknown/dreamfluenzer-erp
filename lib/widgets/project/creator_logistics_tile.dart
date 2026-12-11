@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/app_enums.dart';
 import '../../models/campaign_model.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart';
 
 /// Logistics dispatch & return tracking tile for an assigned creator
 class CreatorLogisticsTile extends StatelessWidget {
@@ -37,7 +38,7 @@ class CreatorLogisticsTile extends StatelessWidget {
                 radius: 16,
                 backgroundColor: AppTheme.primaryPurple.withValues(alpha: 0.12),
                 child: Text(
-                  creator.creatorName[0].toUpperCase(),
+                  AppFormatters.initial(creator.creatorName),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryPurple,

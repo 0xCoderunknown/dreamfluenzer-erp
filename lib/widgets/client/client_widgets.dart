@@ -1,8 +1,9 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../domain/app_enums.dart';
 import '../../models/client_model.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart';
 import 'client_dialogs.dart';
 
 // ===========================================================================
@@ -347,9 +348,7 @@ class ClientAvatar extends StatelessWidget {
       AppTheme.warning,
     ];
     final color = colors[name.length % colors.length];
-    final initials = name.trim().isNotEmpty
-        ? name.trim().split(' ').map((w) => w[0]).take(2).join().toUpperCase()
-        : '?';
+    final initials = AppFormatters.initials(name);
 
     return Container(
       width: size,

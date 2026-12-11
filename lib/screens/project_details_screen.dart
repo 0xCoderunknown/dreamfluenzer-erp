@@ -42,12 +42,28 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     final project = context.select<ProjectProvider, Project?>(
       (p) => p.projectById(widget.projectId),
     );
+    final archivedLoaded = context.select<ProjectProvider, bool>(
+      (p) => p.archivedLoaded,
+    );
 
     final campaigns = context.select<CampaignProvider, List<Campaign>>(
       (c) => c.campaignsForProject(widget.projectId),
     );
 
-    if (project == null) return _notFound(context);
+    if (project == null) {
+      if (!archivedLoaded) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            context.read<ProjectProvider>().loadArchivedProjects();
+          }
+        });
+        return const Scaffold(
+          backgroundColor: Color(0xFFF4F5FA),
+          body: Center(child: CircularProgressIndicator()),
+        );
+      }
+      return _notFound(context);
+    }
 
     final stats = RevenueEngine.calculateProgress(campaigns);
     final bool isLocked =

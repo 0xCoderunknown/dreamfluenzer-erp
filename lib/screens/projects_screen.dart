@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/app_enums.dart';
+import '../models/client_model.dart';
+import '../models/project_model.dart';
 import '../providers/client_provider.dart';
 import '../providers/project_provider.dart';
 import '../theme/app_theme.dart';
@@ -23,11 +25,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     // ─── 1. CORE ROSTER RESOLUTIONS ───
-    final projectProv = context.watch<ProjectProvider>();
-    final projects = _showArchive
-        ? projectProv.archivedProjects
-        : projectProv.projects;
-    final clients = context.watch<ClientProvider>().clients;
+    final projects = context.select<ProjectProvider, List<Project>>(
+      (p) => _showArchive ? p.archivedProjects : p.projects,
+    );
+    final clients = context.select<ClientProvider, List<Client>>(
+      (p) => p.clients,
+    );
 
     // Optimized flat look-up index map skips dirty O(N^2) processing nested inside lists
     final clientMap = {for (var c in clients) c.id: c};

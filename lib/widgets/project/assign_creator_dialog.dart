@@ -27,10 +27,10 @@ class AssigncreatorDialog extends StatefulWidget {
   });
 
   @override
-  State<AssigncreatorDialog> createState() => AssigncreatorDialogState();
+  State<AssigncreatorDialog> createState() => _AssignCreatorDialogState();
 }
 
-class AssigncreatorDialogState extends State<AssigncreatorDialog> {
+class _AssignCreatorDialogState extends State<AssigncreatorDialog> {
   Creator? _selectedCreator;
   final _payoutCtrl = TextEditingController();
   late final SearchController _creatorSearchController;

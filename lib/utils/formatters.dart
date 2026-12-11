@@ -14,4 +14,22 @@ class AppFormatters {
 
   /// Formats an amount using Indian numbering (e.g. `₹1,25,000`).
   static String inr(num amount) => '₹${inrCurrency.format(amount)}';
+
+  /// Returns a safe uppercase first character, or `'?'` if [text] is blank.
+  static String initial(String text) {
+    final trimmed = text.trim();
+    return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
+  }
+
+  /// Returns up to 2 uppercase word initials, or `'?'` if [text] is blank.
+  static String initials(String text) {
+    final words = text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return words.isEmpty ? '?' : words;
+  }
 }

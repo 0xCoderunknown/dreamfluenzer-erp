@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/app_enums.dart';
 import '../../engines/crm_analytics_engine.dart';
+import '../../models/campaign_model.dart';
 import '../../models/creator_model.dart';
 import '../../providers/campaign_provider.dart';
 import '../../theme/app_theme.dart';
@@ -20,7 +21,9 @@ class CreatorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = AppFormatters.inrCurrency;
-    final allCampaigns = context.watch<CampaignProvider>().campaigns;
+    final allCampaigns = context.select<CampaignProvider, List<Campaign>>(
+      (p) => p.campaigns,
+    );
     final activeCampaigns = CrmAnalyticsEngine.getActiveTasksForCreator(
       creator.id,
       allCampaigns,
@@ -48,7 +51,7 @@ class CreatorCard extends StatelessWidget {
                       alpha: 0.1,
                     ),
                     child: Text(
-                      creator.fullName[0].toUpperCase(),
+                      AppFormatters.initial(creator.fullName),
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,

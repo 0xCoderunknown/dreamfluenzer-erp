@@ -1,7 +1,7 @@
 name: dreamfluenzer_erp
 description: "DreamFluenzer ERP - Agency Management Platform"
 publish_to: 'none'
-version: 0.8.3
+version: 0.8.4
 
 environment:
   sdk: ^3.14.2

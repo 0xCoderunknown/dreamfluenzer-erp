@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/client_model.dart';
 import '../providers/client_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/client/client_dialogs.dart';
@@ -20,7 +21,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
   @override
   Widget build(BuildContext context) {
     // ─── 1. FETCH DATA ───
-    final clients = context.watch<ClientProvider>().clients;
+    final clients = context.select<ClientProvider, List<Client>>(
+      (p) => p.clients,
+    );
 
     // ─── 2. FILTER DATA ───
     final filtered = clients

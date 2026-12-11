@@ -21,8 +21,8 @@ class AgencyConfig {
   static String adminGreetingName = 'Admin';
 
   // ─── AUTHENTICATION GATE ───
-  // Set to true to require a login screen, or false to completely bypass login.
-  static bool loginRequired = false;
+  // Fail-closed by default; config.demo.json explicitly sets false for demo mode.
+  static bool loginRequired = true;
 
   // ─── BILLING & COMPLIANCE ───
   static String bankName = 'Commercial Bank';

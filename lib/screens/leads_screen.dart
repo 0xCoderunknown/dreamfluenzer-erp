@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/lead_model.dart';
 import '../providers/lead_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/lead/lead_dialogs.dart';
@@ -11,7 +12,7 @@ class LeadsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leads = context.watch<LeadProvider>().leads;
+    final leads = context.select<LeadProvider, List<Lead>>((p) => p.leads);
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,

@@ -6,6 +6,7 @@ import '../../models/campaign_model.dart';
 import '../../models/project_model.dart';
 import '../../providers/campaign_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart';
 import '../../utils/whatsapp_helper.dart';
 import '../common/ui_kit.dart';
 import 'creator_card_status_rows.dart';
@@ -274,7 +275,7 @@ class ExpandableCreatorCardState extends State<ExpandableCreatorCard> {
       radius: 16,
       backgroundColor: AppTheme.primaryPurple.withValues(alpha: 0.12),
       child: Text(
-        widget.creator.creatorName[0].toUpperCase(),
+        AppFormatters.initial(widget.creator.creatorName),
         style: const TextStyle(
           fontWeight: FontWeight.bold,
           color: AppTheme.primaryPurple,

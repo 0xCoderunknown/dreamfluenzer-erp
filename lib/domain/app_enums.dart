@@ -1,19 +1,20 @@
 /// A global extension to handle safe string-to-enum parsing.
 /// Hardened to handle case-insensitivity and both Name/Value matching.
-extension EnumParser<T extends Enum> on Iterable<T> {
+/// Contract for domain enums that expose a serialized display [value].
+abstract interface class LabeledEnum implements Enum {
+  String get value;
+}
+
+/// Safe case-insensitive string-to-enum parsing across both [Enum.name] and [LabeledEnum.value].
+extension EnumParser<T extends LabeledEnum> on Iterable<T> {
   T fromString(String? val, {required T fallback}) {
     if (val == null || val.trim().isEmpty) return fallback;
     final search = val.trim().toLowerCase();
 
-    return firstWhere((e) {
-      if (e.name.toLowerCase() == search) return true;
-      try {
-        final displayVal = (e as dynamic).value.toString().toLowerCase();
-        return displayVal == search;
-      } catch (_) {
-        return false;
-      }
-    }, orElse: () => fallback);
+    return firstWhere(
+      (e) => e.name.toLowerCase() == search || e.value.toLowerCase() == search,
+      orElse: () => fallback,
+    );
   }
 }
 
@@ -21,13 +22,14 @@ extension EnumParser<T extends Enum> on Iterable<T> {
 // 1. LEAD & PROPOSAL (The Top of the Funnel)
 // ===========================================================================
 
-enum LeadStatus {
+enum LeadStatus implements LabeledEnum {
   identified('Identified'),
   pitched('Pitched'),
   negotiating('Negotiating'),
   won('Won'),
   lost('Lost');
 
+  @override
   final String value;
 
   const LeadStatus(this.value);
@@ -36,12 +38,13 @@ enum LeadStatus {
       LeadStatus.values.fromString(val, fallback: LeadStatus.identified);
 }
 
-enum ProposalStatus {
+enum ProposalStatus implements LabeledEnum {
   draft('Draft'),
   sent('Sent'),
   accepted('Accepted'),
   rejected('Rejected');
 
+  @override
   final String value;
 
   const ProposalStatus(this.value);
@@ -50,11 +53,12 @@ enum ProposalStatus {
       ProposalStatus.values.fromString(val, fallback: ProposalStatus.draft);
 }
 
-enum ProposalType {
+enum ProposalType implements LabeledEnum {
   localVisibility('Local Visibility'),
   d2cPromotion('D2C Promotion'),
   ugcProduction('UGC Production');
 
+  @override
   final String value;
 
   const ProposalType(this.value);
@@ -69,12 +73,13 @@ enum ProposalType {
 // 2. PROJECT & CAMPAIGN (The Operational Core)
 // ===========================================================================
 
-enum ProjectStatus {
+enum ProjectStatus implements LabeledEnum {
   active('Active'),
   completed('Completed'),
   archived('Archived'),
   dropped('Dropped');
 
+  @override
   final String value;
 
   const ProjectStatus(this.value);
@@ -83,7 +88,7 @@ enum ProjectStatus {
       ProjectStatus.values.fromString(val, fallback: ProjectStatus.active);
 }
 
-enum PipelineStatus {
+enum PipelineStatus implements LabeledEnum {
   draftRequested('Draft Requested'),
   reviewing('Reviewing'),
   changesRequested('Changes Requested'),
@@ -92,6 +97,7 @@ enum PipelineStatus {
   postedLive('Posted Live'),
   dropped('Dropped');
 
+  @override
   final String value;
 
   const PipelineStatus(this.value);
@@ -104,11 +110,12 @@ enum PipelineStatus {
 // 3. CREATOR (The Roster Management)
 // ===========================================================================
 
-enum CreatorStatus {
+enum CreatorStatus implements LabeledEnum {
   active('Active'),
   trial('Trial'),
   inactive('Inactive');
 
+  @override
   final String value;
 
   const CreatorStatus(this.value);
@@ -117,11 +124,12 @@ enum CreatorStatus {
       CreatorStatus.values.fromString(val, fallback: CreatorStatus.trial);
 }
 
-enum CreatorType {
+enum CreatorType implements LabeledEnum {
   influencer('Influencer'),
   ugcCreator('Professional UGC'),
   sandboxTrainee('Trainee');
 
+  @override
   final String value;
 
   const CreatorType(this.value);
@@ -130,13 +138,14 @@ enum CreatorType {
       CreatorType.values.fromString(val, fallback: CreatorType.influencer);
 }
 
-enum PrimaryCategory {
+enum PrimaryCategory implements LabeledEnum {
   clothing('Apparel / Clothing'),
   skincare('Skincare / Wellness'),
   food('Food / F&B'),
   tech('Tech / Digital'),
   generalUgc('General UGC Content');
 
+  @override
   final String value;
 
   const PrimaryCategory(this.value);
@@ -149,12 +158,13 @@ enum PrimaryCategory {
 // 4. FINANCE & DEALS (The Ledger)
 // ===========================================================================
 
-enum DealType {
+enum DealType implements LabeledEnum {
   cash('Cash'),
   barter('Barter'),
   hybrid('Hybrid'),
   prGift('PR/Gift');
 
+  @override
   final String value;
 
   const DealType(this.value);
@@ -163,10 +173,11 @@ enum DealType {
       DealType.values.fromString(val, fallback: DealType.cash);
 }
 
-enum BillingModel {
+enum BillingModel implements LabeledEnum {
   oneOff('One-Off'),
   retainer('Retainer');
 
+  @override
   final String value;
 
   const BillingModel(this.value);
@@ -179,11 +190,12 @@ enum BillingModel {
 // 5. SYSTEM & CLIENTS (The Infrastructure)
 // ===========================================================================
 
-enum ClientTier {
+enum ClientTier implements LabeledEnum {
   tier1('Tier 1'),
   tier2('Tier 2'),
   tier3('Tier 3');
 
+  @override
   final String value;
 
   const ClientTier(this.value);
@@ -192,7 +204,7 @@ enum ClientTier {
       ClientTier.values.fromString(val, fallback: ClientTier.tier3);
 }
 
-enum LogType {
+enum LogType implements LabeledEnum {
   project('Project'),
   creator('Creator'),
   finance('Finance'),
@@ -200,6 +212,7 @@ enum LogType {
   lead('Lead'),
   system('System');
 
+  @override
   final String value;
 
   const LogType(this.value);
@@ -212,12 +225,13 @@ enum LogType {
 // 6. DELIVERABLES (The Output Engine)
 // ===========================================================================
 
-enum DeliverableType {
+enum DeliverableType implements LabeledEnum {
   reel('Reel'),
   post('Post'),
   story('Story'),
   video('Video');
 
+  @override
   final String value;
 
   const DeliverableType(this.value);
@@ -230,10 +244,11 @@ enum DeliverableType {
 // 7. INVENTORY & LOGISTICS (The Supply Chain)
 // ===========================================================================
 
-enum InventoryStatus {
+enum InventoryStatus implements LabeledEnum {
   waitingOnBrand('Waiting on Brand'),
   receivedAtHQ('Received at Office');
 
+  @override
   final String value;
 
   const InventoryStatus(this.value);
@@ -242,12 +257,13 @@ enum InventoryStatus {
       .fromString(val, fallback: InventoryStatus.waitingOnBrand);
 }
 
-enum AllocationStatus {
+enum AllocationStatus implements LabeledEnum {
   pending('Pending Dispatch'),
   shipped('Shipped / In Transit'),
   received('With Creator'),
   returned('Returned to Office');
 
+  @override
   final String value;
 
   const AllocationStatus(this.value);

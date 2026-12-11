@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart' show DocumentReference;
 import 'package:flutter/foundation.dart';
 
 import '../config/firestore_constants.dart';
@@ -111,6 +112,11 @@ class ProjectProvider extends ChangeNotifier {
         path: '${CloudPaths.projects}/${u.id}',
         data: u.toMap(),
       );
+      if (u.status != ProjectStatus.active ||
+          _archivedProjects.any((p) => p.id == u.id)) {
+        _archivedLoaded = false;
+        notifyListeners();
+      }
     } catch (e) {
       _handleError("Update Project", e);
       rethrow;
@@ -122,7 +128,7 @@ class ProjectProvider extends ChangeNotifier {
       final projectRef = _service.getDocumentReference(
         '${CloudPaths.projects}/$projectId',
       );
-      final refsToDelete = <dynamic>[];
+      final refsToDelete = <DocumentReference>[];
 
       // Sweep nested subcollections since Firestore does not cascade-delete.
       for (final collectionPath in [CloudPaths.campaigns, CloudPaths.history]) {
@@ -148,7 +154,9 @@ class ProjectProvider extends ChangeNotifier {
         }
         await chunkBatch.commit();
       }
+      _archivedProjects.removeWhere((p) => p.id == projectId);
       _archivedLoaded = false;
+      notifyListeners();
     } catch (e) {
       _handleError("Delete Project Failed", e);
       rethrow;
@@ -301,7 +309,9 @@ class ProjectProvider extends ChangeNotifier {
       );
 
       await batch.commit();
+      _archivedProjects.removeWhere((p) => p.id == projectId);
       _archivedLoaded = false;
+      notifyListeners();
     } catch (e) {
       _handleError("Complete Project Failed", e);
       rethrow;

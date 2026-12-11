@@ -53,7 +53,7 @@ class LeadOverviewDialog extends StatelessWidget {
                       alpha: 0.1,
                     ),
                     child: Text(
-                      lead.businessName[0].toUpperCase(),
+                      AppFormatters.initial(lead.businessName),
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
